@@ -2324,3 +2324,1086 @@ Remember these four sentences:
 4. **L19:** We connect containers using networks, preserve data using volumes, and manage containers using lifecycle commands.
 
 If you understand these four lectures as one continuous deployment journey, you can answer both conceptual and scenario-based questions much more easily.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# SCSE3040 — Machine Learning Operations
+# Complete Revision Notes: Lecture 20, 21, 22 & 23
+
+> **Goal:** Ek baar properly padhne ke baad concepts, architecture, commands aur exam scenarios clearly samajh aa jaayein.
+
+---
+
+# LECTURE 20 — The Whole Stack, One Command
+
+## 1. What is Docker Compose?
+
+Earlier, we used Docker to run individual containers. But an ML application may require multiple containers, such as:
+
+1. FastAPI — Prediction API.
+2. MLflow — Experiment tracking server.
+
+Manually running each container requires multiple commands and configurations.
+
+**Docker Compose** allows us to define and manage multiple containers, networks and volumes using a single YAML file.
+
+### Analogy
+
+Imagine a restaurant with a kitchen and billing counter. Instead of opening each department manually, the manager gives one instruction: "Start the restaurant."
+
+Docker Compose works similarly.
+
+**Main configuration file:**
+
+```text
+compose.yaml
+```
+
+## 2. Important Components of Compose File
+
+### A. Services
+
+A service represents an application component/container.
+
+```yaml
+services:
+  api:
+    image: delivery-api:0.1
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.15.1
+```
+
+Here, `api` and `mlflow` are two services.
+
+**Important:** A service name automatically becomes its hostname inside the Compose network.
+
+Example:
+
+```text
+http://mlflow:5000
+```
+
+The API can access the MLflow service using its service name.
+
+### B. Image vs Build
+
+| image | build |
+|---|---|
+| Uses an existing image. | Builds an image using a Dockerfile. |
+| Image may be local or pulled from a registry. | Requires source/build context. |
+
+Example:
+
+```yaml
+services:
+  api:
+    image: delivery-api:0.1
+```
+
+Or:
+
+```yaml
+services:
+  api:
+    build: .
+```
+
+### C. Ports
+
+Maps the host machine's port to the container's port.
+
+```yaml
+ports:
+  - "8000:8000"
+```
+
+Format:
+
+`HOST_PORT:CONTAINER_PORT`
+
+Host port 8000 forwards traffic to container port 8000.
+
+### D. Volumes
+
+Volumes provide persistent storage.
+
+```yaml
+volumes:
+  - mlflow-data:/data
+```
+
+Data stored in the volume can survive container replacement.
+
+## 3. Important Docker Compose Commands
+
+| Command | Purpose |
+|---|---|
+| `docker compose up -d` | Starts the complete stack in background. |
+| `docker compose ps` | Shows service/container status. |
+| `docker compose logs` | Displays service logs. |
+| `docker compose exec api bash` | Executes a command inside API container. |
+| `docker compose down` | Removes containers and network. |
+| `docker compose down -v` | Also removes named volumes. |
+
+**Important exam trap:**
+
+- `docker compose down` → Named volumes normally survive.
+- `docker compose down -v` → Named volumes are also deleted, causing persistent data loss.
+
+## 4. Docker Compose Networking
+
+Docker Compose automatically creates a shared network for its services.
+
+Example:
+
+```text
+API Container → MLflow Container
+```
+
+API accesses MLflow using:
+
+```text
+http://mlflow:5000
+```
+
+### Why not localhost?
+
+Inside a container, `localhost` means the current container itself.
+
+| Address | Meaning |
+|---|---|
+| localhost | Current container |
+| mlflow | MLflow service |
+| api | API service |
+
+Containers on the same network can communicate using service names without publishing ports to the host.
+
+**Exam statement:** Publish only the ports that need to be accessed from outside the Docker network.
+
+## 5. Started vs Ready
+
+Suppose API depends on MLflow.
+
+MLflow container starts, but its application is still loading the database.
+
+If API sends a request immediately, it may fail.
+
+- **Started:** Container process has started.
+- **Ready/Healthy:** Application is ready to handle requests.
+
+### Solution: Health Check
+
+A health check periodically checks whether an application is healthy.
+
+Example:
+
+```yaml
+depends_on:
+  mlflow:
+    condition: service_healthy
+```
+
+This makes API wait for MLflow to become healthy.
+
+**Remember:** `depends_on` alone generally controls startup order. Health checks are needed to verify readiness.
+
+## 6. Environment Variables and Secrets
+
+Passwords, API keys and database credentials should not be hardcoded inside `compose.yaml`.
+
+Use environment variables or a runtime secret manager.
+
+Example:
+
+```yaml
+services:
+  api:
+    environment:
+      - DB_PASSWORD=${DB_PASSWORD}
+```
+
+Store values in `.env`.
+
+Important points:
+
+- Add `.env` to `.gitignore`.
+- Never commit passwords or API keys to GitHub.
+- Never bake secrets into public Docker images.
+- Use a proper secret manager in production.
+
+## 7. Limitations of Docker Compose
+
+Docker Compose is mainly suitable for managing application stacks on one machine.
+
+It does not provide full multi-machine orchestration, cluster-wide scaling or high availability.
+
+Kubernetes is used for these larger production requirements.
+
+### L20 Quick Revision
+
+- Docker Compose = Multiple containers managed using one YAML file.
+- Services = Application components.
+- `image` = Existing image.
+- `build` = Build image.
+- `ports` = Host-container port mapping.
+- `volumes` = Persistent data.
+- Service name = Internal hostname.
+- Health check = Application readiness.
+- `down` = Volumes preserved.
+- `down -v` = Named volumes deleted.
+- `.env` = Environment configuration/secrets.
+
+---
+
+# LECTURE 21 — Pipelines, and What the Logs Whisper
+
+Two major concepts:
+
+1. Pipelines — Organising ML workflow into repeatable steps.
+2. Logging — Recording application events and errors.
+
+## 1. What is a Pipeline?
+
+A pipeline is a named, ordered sequence of steps written in code so that the process can be rerun and audited.
+
+### Analogy
+
+Think of a cooking recipe:
+
+1. Collect ingredients.
+2. Clean ingredients.
+3. Prepare food.
+4. Cook.
+5. Serve.
+
+If the recipe is written down, anyone can follow the same steps in the same order.
+
+Similarly, an ML pipeline defines the steps required to process data, train a model or deploy an application.
+
+### Two Important Benefits
+
+**1. Reproducibility:** The same process can be executed again.
+
+**2. Auditability:** We can check what ran, when it ran and with which data/configuration.
+
+A notebook where someone manually runs cells in a remembered order is not a proper pipeline.
+
+Pipeline steps should be written in code with a clear entry point.
+
+## 2. Three Pipelines of an ML Project
+
+### A. Data Pipeline
+
+**Steps:**
+
+```text
+Collect → Validate → Version
+```
+
+1. Collect fresh data.
+2. Validate schema, types, ranges and expected columns.
+3. Version the dataset using DVC.
+
+**Output:** Validated and versioned dataset.
+
+Example of schema validation:
+
+Expected columns:
+
+```text
+distance_km
+traffic_level
+delivery_time
+```
+
+If a required column is missing or has an invalid type, validation should fail.
+
+### B. Model Pipeline
+
+**Steps:**
+
+```text
+Train → Track → Register
+```
+
+1. Train the model.
+2. Track experiments using MLflow.
+3. Register the winning model.
+
+MLflow records:
+
+- Model parameters.
+- Performance metrics such as MAE.
+- Model artifacts/files.
+
+**Champion Alias:** The best selected model can be identified using an alias such as `@champion` in the model registry.
+
+**Output:** Registered and versioned model.
+
+### C. Deploy Pipeline
+
+**Steps:**
+
+```text
+Build → Compose Up → Smoke Test
+```
+
+1. Build Docker image.
+2. Push image to registry.
+3. Start services using Docker Compose.
+4. Test `/health`.
+5. Test one known prediction.
+
+**Output:** Running and verified application.
+
+### Tool Mapping — Very Important
+
+| Tool | Pipeline |
+|---|---|
+| DVC | Data |
+| Schema validation | Data |
+| MLflow tracking | Model |
+| Model Registry | Model |
+| Docker build | Deploy |
+| Docker Compose | Deploy |
+| Smoke test | Deploy |
+
+## 3. Why Keep Three Pipelines Separate?
+
+Suppose we retrain a model using new data.
+
+We do not need to unnecessarily rebuild the entire MLflow infrastructure or restart unrelated services.
+
+Separating pipelines provides:
+
+- Clear responsibilities.
+- Easy debugging.
+- Better reproducibility.
+- Independent execution.
+- Easier automation.
+
+Training should not be unnecessarily mixed into the API container.
+
+**Important:** Each pipeline should perform its own responsibility.
+
+## 4. What is Logging?
+
+Logging is the process of recording application events, errors and operational information for debugging and monitoring.
+
+### Analogy
+
+Think of logging as an application's diary.
+
+The diary records important events so we can understand what happened, even if the problem occurred at 2 AM.
+
+## 5. Four Components of a Log Record
+
+| Component | Meaning |
+|---|---|
+| Timestamp | When did it happen? |
+| Log Level | How serious was it? |
+| Logger/Module | Where did it happen? |
+| Message/Details | What happened? |
+
+Example:
+
+```text
+2026-12-20 INFO delivery.api
+prediction served: distance_km=4.2 duration_ms=11 model=1.0.0
+```
+
+## 6. Five Logging Levels
+
+| Level | Meaning | Example |
+|---|---|---|
+| DEBUG | Detailed developer information | Feature row created |
+| INFO | Normal application operation | Prediction served |
+| WARNING | Unusual situation, but service continues | Traffic near limit |
+| ERROR | An operation failed | Invalid request |
+| CRITICAL | Serious failure; application may stop | Model missing at startup |
+
+**Severity order:**
+
+```text
+DEBUG → INFO → WARNING → ERROR → CRITICAL
+```
+
+Production usually records INFO and above.
+
+## 7. Why is print() Not Enough?
+
+`print()` gives simple output but is insufficient for production monitoring.
+
+Problems:
+
+1. No proper severity levels.
+2. No automatic structured timestamps.
+3. No logger/module information.
+4. Searching and monitoring output is difficult.
+
+Python logging example:
+
+```python
+import logging
+
+logging.basicConfig(level=logging.INFO)
+
+logging.info("Prediction served")
+logging.warning("Traffic near limit")
+logging.error("Invalid request")
+```
+
+### Important: Never Ignore Errors
+
+Wrong:
+
+```python
+try:
+    predict()
+except:
+    pass
+```
+
+This silently hides the error.
+
+Instead, log the exception and handle it properly.
+
+**Security:** Never log passwords, API keys, customer phone numbers or addresses.
+
+## 8. Logging in Containers
+
+Containers should generally send logs to stdout/stderr instead of storing them only inside a file in the container.
+
+Why?
+
+If a container is deleted, its writable layer and internal log file may disappear.
+
+**stdout = Standard Output**
+
+Docker captures stdout/stderr so that logs can be accessed using:
+
+```bash
+docker compose logs api
+```
+
+This displays the captured logs of the API service.
+
+### Industry Logging Flow
+
+```text
+Application
+     ↓
+stdout / stderr
+     ↓
+Logging Agent
+     ↓
+Central Logging System
+     ↓
+Search + Monitoring + Alerts
+```
+
+Central logging systems allow teams to search and analyse logs.
+
+### Alerts
+
+Alerts should be based on meaningful conditions rather than every individual log.
+
+Example:
+
+If ERROR logs exceed 1% within 5 minutes, an alert can be generated.
+
+Too many alerts create noise, while too few can hide important failures.
+
+### L21 Quick Revision
+
+- Pipeline = Written, ordered and repeatable steps.
+- Reproducibility = Repeat the same process.
+- Auditability = Maintain process history.
+- Data = Collect → Validate → Version.
+- Model = Train → Track → Register.
+- Deploy = Build → Compose Up → Smoke Test.
+- Log = Timestamp + Level + Logger + Message.
+- Levels = DEBUG → INFO → WARNING → ERROR → CRITICAL.
+- Production containers = stdout/stderr.
+- View logs = `docker compose logs api`.
+
+---
+
+# LECTURE 22 — Kubernetes: The Manager That Never Sleeps
+
+## 1. Why Do We Need Kubernetes?
+
+Suppose our delivery prediction application is running.
+
+Suddenly:
+
+- Traffic increases three times.
+- One container crashes at night.
+- The machine requires maintenance.
+
+Someone must restart containers, create additional copies and move workloads to other machines.
+
+Managing all this manually is difficult.
+
+**Kubernetes** is a container orchestration platform that automatically manages containers across multiple machines.
+
+### Analogy
+
+Imagine a restaurant manager:
+
+- If a worker is absent, the manager arranges a replacement.
+- If one counter is busy, additional workers are assigned.
+- Work is distributed between different stations.
+
+Kubernetes performs similar management for containers.
+
+## 2. What is Orchestration?
+
+Orchestration means automatically starting, restarting, replacing and managing containers according to the desired configuration.
+
+### Desired State vs Actual State
+
+Suppose we declare:
+
+```text
+Desired State = 3 Pods
+Actual State  = 2 Pods
+```
+
+Kubernetes detects the difference and works to restore the desired state.
+
+- Desired State = What we want.
+- Actual State = What is currently running.
+- Reconciliation = Detecting and fixing the difference.
+
+### Declarative vs Imperative
+
+| Imperative | Declarative |
+|---|---|
+| Tells the system how to do something. | Tells the system what final state is required. |
+| Start one container. | Maintain 3 replicas. |
+| Individual actions. | Desired outcome. |
+
+Kubernetes primarily follows a declarative approach.
+
+## 3. Docker Compose vs Kubernetes
+
+| Docker Compose | Kubernetes |
+|---|---|
+| Mainly one machine | Multiple machines |
+| Restarts a container | Can replace workload on another node |
+| Scaling generally configured manually | Supports automated scaling |
+| Development/small stacks | Production orchestration |
+| Simple management | Advanced cluster management |
+
+Important:
+
+- Docker Compose is suitable for small projects and development.
+- Kubernetes is useful for large-scale orchestration.
+- Kubernetes does not make a slow ML model faster.
+- Kubernetes does not replace Docker image building. Images still need to be built.
+
+## 4. What is a Kubernetes Cluster?
+
+A cluster is a group of machines managed together by Kubernetes.
+
+It has two main parts:
+
+### A. Control Plane
+
+The brain or management office of Kubernetes.
+
+It manages the cluster and makes decisions.
+
+### B. Worker Nodes
+
+Machines where application workloads actually run.
+
+**Remember:**
+
+- Control Plane = Makes decisions.
+- Worker Node = Runs application workloads.
+
+In a learning environment, one machine can perform both roles.
+
+## 5. Control Plane Components
+
+### A. API Server
+
+Acts as the front desk of Kubernetes.
+
+All instructions and requests go through the API Server.
+
+### B. etcd
+
+Stores the complete cluster state and configuration.
+
+Think of it as Kubernetes' notebook/database.
+
+**Important:** etcd must be backed up. If etcd is lost without a backup, stored cluster state is lost.
+
+Running containers do not necessarily stop immediately, but cluster management and recovery are seriously affected.
+
+### C. Scheduler
+
+Decides which worker node should run a newly created Pod.
+
+Example:
+
+- Node 1 has sufficient resources.
+- Node 2 does not have sufficient resources.
+
+Scheduler selects a suitable node.
+
+### D. Controller Manager
+
+Manages controllers that watch desired state versus actual state and correct differences.
+
+Example:
+
+Desired Pods = 3.
+
+Running Pods = 2.
+
+The controller mechanism works to create a replacement.
+
+### Control Plane Quick Table
+
+| Component | Work | Analogy |
+|---|---|---|
+| API Server | Receives requests | Front desk |
+| etcd | Stores cluster state | Notebook |
+| Scheduler | Selects node for Pod | Allocator |
+| Controller Manager | Maintains desired state | Manager |
+
+## 6. Worker Node Components
+
+### A. kubelet
+
+Communicates with the Control Plane and ensures Pods/containers run on its node.
+
+### B. kube-proxy
+
+Helps manage network traffic so it reaches the appropriate Pods.
+
+### C. Container Runtime
+
+Actually runs containers.
+
+Example: `containerd`.
+
+| Component | Work |
+|---|---|
+| kubelet | Ensures Pods run |
+| kube-proxy | Helps manage networking |
+| Container Runtime | Runs containers |
+
+**Most Important Line:**
+
+The Control Plane decides; the kubelet on each node does.
+
+## 7. What is a Pod?
+
+Kubernetes does not directly schedule individual containers. It schedules Pods.
+
+**Definition:** A Pod is the smallest deployable and schedulable unit in Kubernetes. It contains one or more containers that share networking and storage resources and run together on the same node.
+
+### Analogy: Lunch Tray
+
+Imagine a lunch tray:
+
+- Tray = Pod.
+- Food items = Containers.
+
+All items stay together on the same tray.
+
+Important points:
+
+1. A Pod can contain one or more containers.
+2. Usually one Pod contains exactly one application container.
+3. Containers in the same Pod share a network namespace.
+4. Containers in the same Pod can communicate using localhost.
+5. Containers can share storage.
+6. The entire Pod runs on the same node.
+
+### Why Can Containers Inside a Pod Use localhost?
+
+Because they share the same network namespace.
+
+Two containers inside the same Pod can communicate through localhost.
+
+Different Pods have different network namespaces.
+
+## 8. Pods Are Disposable
+
+Suppose an API Pod crashes.
+
+If it is managed by a Deployment, Kubernetes can create a replacement Pod.
+
+Important:
+
+- The new Pod is not the same old Pod.
+- Pod IP address can change.
+- Data stored only inside the Pod can be lost.
+- Important data should be stored outside the Pod using persistent storage.
+
+### Cattle, Not Pets
+
+This means Pods should not be treated as permanent machines.
+
+Instead of repairing an old Pod, Kubernetes replaces it with a new one.
+
+## 9. Why Not Put API and Database in the Same Pod?
+
+Suppose one Pod contains:
+
+- API container.
+- Database container.
+
+Problems:
+
+1. Both containers scale together, even if API needs more replicas than the database.
+2. Both are tied to the same Pod lifecycle, so Pod replacement affects both.
+
+**Correct approach:** Keep API and database in separate Pods so that they can scale and restart independently.
+
+## 10. Pod vs Deployment
+
+| Pod | Deployment |
+|---|---|
+| Runs one or more containers. | Manages Pods. |
+| Smallest schedulable unit. | Maintains desired replica count. |
+| Can be disposable. | Creates replacement Pods when needed. |
+
+Example:
+
+You want 3 API Pods.
+
+A Deployment ensures the desired number of Pods remains running.
+
+Creating Pods directly is generally avoided for normal application workloads because standalone Pods do not have a Deployment managing their replacement.
+
+### L22 Quick Revision
+
+- Kubernetes = Container orchestration platform.
+- Orchestration = Automatic container management.
+- Cluster = Group of machines.
+- Control Plane = Brain.
+- Worker Node = Runs workloads.
+- API Server = Receives instructions.
+- etcd = Stores cluster state.
+- Scheduler = Selects node.
+- Controller Manager = Maintains desired state.
+- kubelet = Ensures Pods run.
+- kube-proxy = Helps networking.
+- Pod = Smallest schedulable unit.
+- Deployment = Manages Pods.
+- Cattle, not pets = Pods are disposable.
+
+---
+
+# LECTURE 23 — From Image to Stack: Complete Module III Revision
+
+Lecture 23 is mainly a consolidation of Lectures 17–22.
+
+Its objective is to connect the complete journey from a Dockerfile to a running and managed ML application.
+
+## 1. Complete Module III Journey
+
+| Lecture | Main Achievement |
+|---|---|
+| L17 | Docker and image creation |
+| L18 | Build, run, tag and push image |
+| L19 | Networking and persistent volumes |
+| L20 | Complete stack using Docker Compose |
+| L21 | Pipelines and logging |
+| L22 | Kubernetes orchestration |
+| L24 | CI/CD automation begins |
+
+## 2. The Box — Docker Recap
+
+- Docker packages the application and its environment.
+- Image = Read-only template.
+- Container = Running instance of image.
+- Dockerfile = Instructions to build image.
+- Docker layers enable caching.
+
+**Layer caching rule:**
+
+Copy files that change less frequently first and files that change frequently later.
+
+If only `app.py` changes, unchanged dependency layers can be reused.
+
+If `requirements.txt` changes, the dependency installation layer needs rebuilding.
+
+## 3. The Shipped Service — Build, Run, Tag, Push
+
+Example:
+
+```bash
+# Build
+docker build -t delivery-api:0.1 .
+
+# Run
+docker run -d -p 8000:8000 delivery-api:0.1
+
+# Tag
+docker tag delivery-api:0.1 username/delivery-api:0.1
+
+# Login
+docker login
+
+# Push
+docker push username/delivery-api:0.1
+```
+
+On another machine:
+
+```bash
+docker pull username/delivery-api:0.1
+```
+
+**Remember:** Push and pull images, not containers.
+
+### What Goes Inside the Image?
+
+Include:
+
+- Application code.
+- Required libraries.
+- Trained model.
+- Runtime files and commands.
+
+Exclude:
+
+- Training dataset.
+- Passwords and API keys.
+- Unnecessary notebooks.
+- Local virtual environment.
+- Git history and cache files.
+
+Secrets should be injected at runtime instead of being baked into the image.
+
+## 4. The Wiring — Networking and Volumes
+
+### Networking
+
+Containers on the same Docker network can communicate using their names.
+
+Example:
+
+```text
+http://mlflow:5000
+```
+
+`localhost` inside a container refers to that current container.
+
+### Volumes
+
+Volumes store persistent data outside the container's writable layer.
+
+Important data can survive container replacement if stored in a volume.
+
+**Remember:** Container is cattle; volume is the record book.
+
+## 5. The Stack in a File — Docker Compose
+
+Compose defines services, networks and volumes in a YAML file.
+
+```text
+compose.yaml
+```
+
+Important commands:
+
+```bash
+docker compose up -d
+docker compose ps
+docker compose logs
+docker compose down
+```
+
+- `up -d` starts the stack.
+- `ps` shows status.
+- `logs` displays logs.
+- `down` removes containers and network while preserving named volumes.
+
+## 6. Three Pipelines — MLOps
+
+| Pipeline | Steps | Output |
+|---|---|---|
+| Data | Collect → Validate → Version | Versioned dataset |
+| Model | Train → Track → Register | Registered model |
+| Deploy | Build → Compose Up → Smoke Test | Running application |
+
+Every course tool belongs to one of these three lanes.
+
+Module IV CI/CD will automate these written-down steps.
+
+## 7. The Diary — Logging
+
+A good log record contains:
+
+`Timestamp + Level + Logger + Message`
+
+Containers send logs to stdout/stderr.
+
+Command:
+
+```bash
+docker compose logs api
+```
+
+Docker captures stdout/stderr, allowing the logs to be viewed and collected.
+
+## 8. The Manager — Kubernetes
+
+Kubernetes manages Pods across a cluster.
+
+Important concepts:
+
+- Desired state.
+- Actual state.
+- Control Plane.
+- Worker Nodes.
+- Scheduler.
+- kubelet.
+- Pods.
+- Deployments.
+
+Compose is suitable for our course stack, while Kubernetes provides production-oriented cluster orchestration.
+
+## 9. Where Does Our Project Stand After Module III?
+
+Our application can now be:
+
+1. Packaged into a Docker image.
+2. Shared using a container registry.
+3. Connected to other containers using networking.
+4. Protected using persistent volumes.
+5. Started using Docker Compose.
+6. Organised using three pipelines.
+7. Monitored using logs.
+8. Managed using Kubernetes concepts.
+
+**Still, a human starts the process. Module IV will automate that work using CI/CD.**
+
+---
+
+# MOST IMPORTANT EXAM COMPARISONS — L20 TO L23
+
+| Comparison | Correct Difference |
+|---|---|
+| Compose vs Kubernetes | Single-machine stack management vs multi-machine orchestration |
+| image vs build | Existing image vs build using Dockerfile |
+| down vs down -v | Preserves named volumes vs removes named volumes |
+| Started vs Ready | Process started vs application healthy |
+| localhost vs service name | Current container vs another service |
+| Volume vs container storage | Persistent external storage vs disposable writable layer |
+| Pipeline vs notebook | Written repeatable steps vs manual cell execution |
+| Data vs Model pipeline | Data preparation vs training and registration |
+| Model vs Deploy pipeline | Model lifecycle vs serving application |
+| print vs logging | Simple output vs structured event recording |
+| stdout vs internal log file | Captured container output vs file inside container |
+| Control Plane vs Node | Makes decisions vs runs workloads |
+| Scheduler vs kubelet | Selects node vs ensures Pod runs |
+| Pod vs Node | Workload unit vs machine |
+| Pod vs Deployment | Workload unit vs Pod manager |
+
+---
+
+# FINAL 5-MINUTE REVISION
+
+## L20 — Docker Compose
+
+- Multiple containers in one YAML file.
+- Services, networks and volumes.
+- Service name = hostname.
+- `up -d` starts stack.
+- `down` preserves named volumes.
+- `down -v` deletes named volumes.
+- Health check = Readiness.
+
+## L21 — Pipelines and Logging
+
+- Pipeline = Written, ordered, repeatable steps.
+- Data = Collect → Validate → Version.
+- Model = Train → Track → Register.
+- Deploy = Build → Compose Up → Smoke Test.
+- Log = Timestamp + Level + Logger + Message.
+- Levels = DEBUG → INFO → WARNING → ERROR → CRITICAL.
+- Containers log to stdout/stderr.
+
+## L22 — Kubernetes
+
+- Orchestration = Automatic container management.
+- Cluster = Control Plane + Nodes.
+- API Server = Receives instructions.
+- etcd = Stores cluster state.
+- Scheduler = Selects node.
+- Controller Manager = Maintains desired state.
+- kubelet = Ensures Pods run.
+- Pod = Smallest schedulable unit.
+- Deployment = Manages Pods.
+- Pods are disposable.
+
+## L23 — Module III
+
+- Docker image ships the application.
+- Layers make rebuilding efficient.
+- Names connect containers.
+- Volumes preserve data.
+- Compose manages the stack.
+- Pipelines organise workflows.
+- Logging records events.
+- Kubernetes orchestrates Pods.
+
+---
+
+# FINAL MEMORY TRICK
+
+Remember this complete sequence:
+
+```text
+Dockerfile
+    ↓
+Docker Image
+    ↓
+Container
+    ↓
+Network + Volume
+    ↓
+Docker Compose
+    ↓
+Data + Model + Deploy Pipelines
+    ↓
+Logging
+    ↓
+Kubernetes
+    ↓
+CI/CD (Module IV)
+```
+
+**Module III's ultimate objective:** Make an ML application reproducible, portable, connected, persistent, observable and ready for automated deployment.
