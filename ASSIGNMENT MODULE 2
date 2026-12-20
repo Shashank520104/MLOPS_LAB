@@ -1,0 +1,1604 @@
+# SCSE3040 — Machine Learning Operations
+## Module 2: Complete Assignment Questions & Answers
+### Lectures 09–14 | Exam Preparation
+
+**Note:** Answers are written in exam-ready English. Build questions include sample code/templates. Replace illustrative outputs with your actual results wherever execution is required.
+
+---
+
+# LECTURE 09 — Out of the Notebook: Code Someone Else Can Run
+
+## Section A — Why Notebooks Stop Working
+
+### Q1. Explain what hidden state means in a notebook, and give two ways it causes a result that cannot be reproduced.
+
+**Answer:**
+
+Hidden state means that a Jupyter Notebook remembers previously executed variables and outputs in its kernel, even if the corresponding code is not visible or is executed out of order.
+
+It causes reproducibility problems because:
+
+1. A cell may depend on a variable created by an earlier cell that is no longer present.
+2. Running cells in a different order may produce different results or errors.
+
+Therefore, a notebook should be tested by restarting the kernel and executing all cells from the beginning.
+
+### Q2. A classmate’s notebook reports an MAE of 1.92 on their laptop and crashes on yours. List three likely causes, and for each give the one change that would prevent it.
+
+**Answer:**
+
+Three possible causes are:
+
+1. **Different library versions:** The classmate may use different versions of Pandas or Scikit-learn.  
+   **Solution:** Maintain a `requirements.txt` file with fixed dependency versions.
+
+2. **Absolute file paths:** The notebook may refer to a path such as `C:\Users\you\data.csv`, which does not exist on my laptop.  
+   **Solution:** Use relative paths such as `data/delivery_times.csv`.
+
+3. **Hidden notebook state:** Some variables may have been created by executing cells out of order.  
+   **Solution:** Restart the kernel and run all cells sequentially.
+
+These changes improve reproducibility across machines.
+
+### Q3. Build: Restart your delivery-time notebook kernel and run every cell from the top. Write down every error and what you fixed. If it ran first time, say so.
+
+**Answer:**
+
+This is a practical task, so the actual errors must be recorded from the user's notebook.
+
+**Procedure:**
+
+1. Open the delivery-time notebook.
+2. Select Restart Kernel.
+3. Select Run All.
+4. Record every error and its correction.
+5. If all cells execute successfully, record that the notebook ran successfully from a clean kernel.
+
+Example report format:
+
+| Check | Observation |
+|---|---|
+| Kernel restarted | Yes |
+| All cells executed | Yes/No |
+| Errors found | Write actual errors |
+| Corrections | Write actual fixes |
+| Final result | Successful/Unsuccessful |
+
+A successful clean execution confirms that the notebook does not depend on hidden state.
+
+---
+
+## Section B — Functions and Classes
+
+### Q1. State what a function’s contract is, give two rules a well-behaved function follows, and say when a class is the better choice.
+
+**Answer:**
+
+A function's contract specifies that given particular inputs, it returns the expected output without causing unwanted side effects.
+
+Rules of a good function:
+
+1. It should accept inputs through arguments instead of secretly depending on global variables.
+2. It should return results instead of printing them.
+3. It should perform one specific responsibility.
+
+A class is better when an object must maintain state between multiple function calls, such as storing a trained machine-learning model and its parameters.
+
+### Q2. Read this signature: `def train_and_save_and_plot(df):`. Give three separate problems with it and write the names of the functions you would split it into.
+
+**Answer:**
+
+Problems:
+
+1. It performs multiple responsibilities, violating the Single Responsibility Principle.
+2. It is difficult to test individual operations independently.
+3. If saving or plotting fails, debugging the complete function becomes difficult.
+
+It should be divided into:
+
+```python
+def train_model(df):
+    pass
+
+def save_model(model, path):
+    pass
+
+def plot_results(actual, predicted):
+    pass
+```
+
+Each function now performs one clear responsibility and can be tested independently.
+
+### Q3. Build: Refactor one section of your delivery-time notebook into a function with arguments and a return value. Do not change what it computes. Show before and after, and state how you confirmed the result is identical.
+
+**Answer:**
+
+**Before — notebook-style code:**
+
+```python
+df = pd.read_csv("data/delivery_times.csv")
+
+X = df[["distance_km", "prep_time_min",
+        "traffic_level", "rain"]]
+
+y = df["delivery_min"]
+```
+
+**After — reusable function:**
+
+```python
+import pandas as pd
+
+def load_data(path):
+    df = pd.read_csv(path)
+
+    X = df[["distance_km", "prep_time_min",
+            "traffic_level", "rain"]]
+
+    y = df["delivery_min"]
+
+    return X, y
+```
+
+**Verification:**
+
+```python
+X, y = load_data("data/delivery_times.csv")
+
+print(X.shape)
+print(y.shape)
+```
+
+I would compare the returned features, target values and their shapes with the original notebook results. If they match, the refactoring has preserved the original behaviour.
+
+---
+
+## Section C — Project Structure
+
+### Q1. Draw the folder layout from this lecture and write one line per folder saying what belongs there. Explain why `data/` is not committed.
+
+**Answer:**
+
+```text
+delivery-time/
+│
+├── src/
+│   └── delivery/
+│       ├── __init__.py
+│       ├── data.py
+│       └── model.py
+│
+├── tests/
+├── data/
+├── requirements.txt
+└── pyproject.toml
+```
+
+Explanation:
+
+- `src/`: Contains the source package.
+- `delivery/`: Importable Python package.
+- `data.py`: Contains data loading and cleaning functions.
+- `model.py`: Contains model training and prediction logic.
+- `tests/`: Contains automated test files.
+- `data/`: Contains datasets.
+- `requirements.txt`: Stores project dependencies and versions.
+- `pyproject.toml`: Contains package and build configuration.
+
+The `data/` folder is generally not committed because datasets can be large, increase repository size and slow down cloning. DVC can be used to version datasets separately.
+
+### Q2. A project has every file loose in one folder and each script begins with `sys.path.append("..")`. Explain what that line is compensating for and give the two changes that remove the need for it.
+
+**Answer:**
+
+`sys.path.append("..")` manually adds the parent directory to Python's module search path so that Python can find modules located outside the current folder.
+
+It indicates that the project has not been packaged and installed correctly.
+
+Two changes that remove the need for it are:
+
+1. Organise the source code into a proper Python package using `src/` and a package folder such as `delivery/`.
+2. Add a `pyproject.toml` file and install the project in editable mode.
+
+Command:
+
+```bash
+pip install -e .
+```
+
+After installation, modules can be imported normally:
+
+```python
+from delivery.model import DeliveryTimeModel
+```
+
+### Q3. Build: Restructure your delivery-time project into the given layout, install it with `pip install -e .`, and show that the import works from a fresh terminal.
+
+**Answer:**
+
+**Step 1: Create the structure**
+
+```text
+delivery-time/
+├── src/
+│   └── delivery/
+│       ├── __init__.py
+│       ├── data.py
+│       └── model.py
+├── tests/
+├── data/
+├── requirements.txt
+└── pyproject.toml
+```
+
+**Step 2: Create `pyproject.toml`**
+
+```toml
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "delivery-time"
+version = "0.1.0"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+```
+
+**Step 3: Install the package**
+
+```bash
+pip install -e .
+```
+
+**Step 4: Test the import**
+
+```bash
+python -c "from delivery.model import DeliveryTimeModel; print('Import successful')"
+```
+
+Expected message if the package and class are correctly defined:
+
+```text
+Import successful
+```
+
+The actual successful import must be verified in the user's terminal.
+
+---
+
+# LECTURE 10 — Settings and Proof: Configs and Tests
+
+## Section A — Configuration
+
+### Q1. Explain what belongs in a configuration file and what does not. Give two benefits of moving settings out of code and one thing that must never go in there.
+
+**Answer:**
+
+A configuration file contains values that may change between training runs, such as:
+
+- Dataset path
+- Test size
+- Random state
+- Model hyperparameters
+- Number of estimators
+- Maximum tree depth
+
+Benefits:
+
+1. Settings can be changed without modifying source code.
+2. Experiments become reproducible because configuration changes can be tracked in Git.
+
+Passwords, API keys and other secrets must never be stored in a configuration file committed to Git.
+
+### Q2. A team keeps `max_depth` in `params.yaml` but leaves `random_state=42` hard-coded in `train.py`. Explain the problem and write the corrected YAML.
+
+**Answer:**
+
+The problem is that the complete experiment configuration is divided between two locations.
+
+A teammate may change `random_state` without recording it in the YAML file. As a result, the previous model may not be reproducible.
+
+**Corrected `params.yaml`:**
+
+```yaml
+data:
+  path: data/delivery_times.csv
+  test_size: 0.2
+  random_state: 42
+
+model:
+  n_estimators: 150
+  max_depth: 8
+```
+
+Now all important experiment settings are stored in one file.
+
+### Q3. Build: Move every setting into `params.yaml`, load it with `safe_load`, confirm the score is unchanged and commit the file.
+
+**Answer:**
+
+**Step 1: Create `params.yaml`**
+
+```yaml
+data:
+  path: data/delivery_times.csv
+  test_size: 0.2
+  random_state: 42
+
+model:
+  n_estimators: 150
+  max_depth: 8
+```
+
+**Step 2: Load the configuration**
+
+```python
+import yaml
+
+with open("params.yaml", "r") as file:
+    params = yaml.safe_load(file)
+```
+
+**Step 3: Use the configuration**
+
+```python
+model = RandomForestRegressor(
+    n_estimators=params["model"]["n_estimators"],
+    max_depth=params["model"]["max_depth"]
+)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=params["data"]["test_size"],
+    random_state=params["data"]["random_state"]
+)
+```
+
+**Step 4: Verify and commit**
+
+Run the training process and compare its score with the original score.
+
+```bash
+git add params.yaml train.py
+git commit -m "Move training settings to params yaml"
+```
+
+The score should remain unchanged if the same data, model settings and split are used.
+
+---
+
+## Section B — Testing with pytest
+
+### Q1. Explain how pytest decides what to run, what `assert` does when it fails, and what `parametrize` is for.
+
+**Answer:**
+
+Pytest automatically discovers files named `test_*.py` and functions whose names start with `test_`.
+
+The `assert` statement checks whether a condition is true. If the condition is false, pytest reports a test failure.
+
+`pytest.mark.parametrize` allows the same test function to run with multiple input values. It avoids writing separate test functions for similar cases.
+
+### Q2. A test reads `def check_speed(): print(minutes_per_km(30, 6))`. State two reasons this is not a test and rewrite it as one.
+
+**Answer:**
+
+Problems:
+
+1. It only prints the output and does not verify whether the result is correct.
+2. It contains no assertion, so pytest cannot identify an incorrect result.
+
+**Correct test:**
+
+```python
+def test_minutes_per_km():
+    result = minutes_per_km(30, 6)
+
+    assert result == 5.0
+```
+
+Now pytest fails if the function does not return the expected result.
+
+### Q3. Build: Write at least four tests: normal case, edge case, one using `pytest.raises`, and one parametrized test covering three bad inputs.
+
+**Answer:**
+
+Example tests, assuming the package contains `minutes_per_km()` and `is_valid_row()`:
+
+```python
+import pytest
+
+from delivery.features import minutes_per_km
+from delivery.features import is_valid_row
+
+
+# 1. Normal case
+def test_minutes_per_km_normal():
+    assert minutes_per_km(30, 6) == 5.0
+
+
+# 2. Edge case
+def test_minutes_per_km_edge():
+    assert minutes_per_km(0, 6) == 0.0
+
+
+# 3. Expected error
+def test_zero_distance_raises_error():
+    with pytest.raises(ValueError):
+        minutes_per_km(30, 0)
+
+
+# 4. Parametrized test
+@pytest.mark.parametrize("bad_row", [
+    {"distance_km": 0, "prep_time_min": 12},
+    {"distance_km": 4.2, "prep_time_min": -1},
+    {"distance_km": -5, "prep_time_min": 10}
+])
+def test_invalid_rows(bad_row):
+    assert is_valid_row(bad_row) is False
+```
+
+Run the tests:
+
+```bash
+python -m pytest -q
+```
+
+The function names and expected behaviour must match the actual project implementation.
+
+---
+
+## Section C — Testing a Model
+
+### Q1. Explain why you should not assert an exact prediction value. List three things about a model that can be tested reliably.
+
+**Answer:**
+
+A machine-learning model produces predictions based on learned patterns. Its predictions may change after retraining, even when the model is working correctly.
+
+Therefore, testing an exact prediction value is unreliable.
+
+Three reliable checks are:
+
+1. **Output shape:** The model should return the same number of predictions as input records.
+2. **Valid range:** Predicted delivery time should not be negative.
+3. **Model quality:** MAE should remain below an acceptable threshold on a fixed test dataset.
+
+Other useful checks include data validation and save/load consistency.
+
+### Q2. A test reads `assert model.predict(row)[0] == 31.4`. Say what will happen after retraining and rewrite it as two useful assertions.
+
+**Answer:**
+
+After retraining, the model may produce a slightly different prediction because its learned parameters may change. Therefore, the exact equality assertion may fail even if the model is working correctly.
+
+**Corrected assertions:**
+
+```python
+prediction = model.predict(row)
+
+assert len(prediction) == len(row)
+assert prediction[0] >= 0
+```
+
+These assertions check the output count and ensure the prediction is non-negative.
+
+### Q3. Build: Add a smoke test that trains on a small sample, checks the number of predictions, checks none is negative, and checks MAE stays below a chosen threshold. Justify the threshold.
+
+**Answer:**
+
+Example template:
+
+```python
+import numpy as np
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error
+
+def test_model_smoke():
+    X_train = [
+        [2.0, 10, 1, 0],
+        [4.0, 15, 2, 0],
+        [6.0, 20, 3, 1],
+        [8.0, 25, 2, 1]
+    ]
+
+    y_train = [20, 30, 45, 55]
+
+    model = RandomForestRegressor(
+        n_estimators=10,
+        random_state=42
+    )
+
+    model.fit(X_train, y_train)
+
+    predictions = model.predict(X_train)
+
+    assert len(predictions) == len(X_train)
+    assert np.all(predictions >= 0)
+
+    mae = mean_absolute_error(y_train, predictions)
+
+    assert mae < 20
+```
+
+**Threshold justification:** The threshold is selected as a reasonable basic quality floor for this small illustrative dataset. In a real project, it should be justified using an agreed baseline and a separate fixed validation/test dataset.
+
+---
+
+# LECTURE 11 — MLflow: Never Lose an Experiment Again
+
+## Section A — Why Experiment Tracking?
+
+### Q1. Explain experiment tracking in your own words.
+
+**Answer:**
+
+Experiment tracking is the process of automatically recording every machine-learning training attempt, including its parameters, metrics, artifacts and trained model.
+
+It helps developers identify which settings produced the best results and reproduce previous experiments.
+
+### Q2. A student has files named `model.pkl`, `model_v2.pkl`, `model_final.pkl` and `model_final_v2_REAL.pkl`, but does not know which is best. What information is missing?
+
+**Answer:**
+
+The student is missing:
+
+1. Model parameters used during each training run.
+2. Evaluation metrics such as MAE and RMSE.
+3. The relationship between each model file and its training run.
+4. Training configuration and other supporting artifacts.
+
+MLflow solves this problem by recording all these details for every run.
+
+### Q3. Design a manual experiment-tracking table with the information that should be recorded for each run.
+
+**Answer:**
+
+| Run | Model | Parameters | MAE | Artifacts |
+|---|---|---|---|---|
+| Run 1 | Random Forest | n=50, depth=4 | 3.529 | Model file |
+| Run 2 | Random Forest | n=150, depth=8 | 2.427 | Model file |
+| Run 3 | Random Forest | n=300, depth=12 | 2.379 | Model file |
+
+This table helps compare models and identify the best experiment.
+
+---
+
+## Section B — MLflow Hands-on
+
+### Q1. Explain the four things stored by an MLflow run: parameters, metrics, artifacts and model.
+
+**Answer:**
+
+1. **Parameters:** Settings used during training, such as `max_depth=8` and `n_estimators=150`.
+2. **Metrics:** Numerical performance measurements such as MAE and RMSE.
+3. **Artifacts:** Supporting files such as plots, configuration files and reports.
+4. **Model:** The trained machine-learning model that can be loaded later for prediction.
+
+Together, these make an experiment reproducible and easy to compare.
+
+### Q2. Correct this code: `mlflow.log_param("mae", 2.4)`. Explain why.
+
+**Answer:**
+
+Correct code:
+
+```python
+mlflow.log_metric("mae", 2.4)
+```
+
+MAE is a measured model-performance score, so it is a metric rather than a parameter.
+
+- `log_param()` records training settings.
+- `log_metric()` records numerical evaluation results.
+
+### Q3. Write MLflow code to log two parameters, MAE, a model and a configuration artifact. Run it for three different `max_depth` values.
+
+**Answer:**
+
+```python
+import mlflow
+import mlflow.sklearn
+
+mlflow.set_tracking_uri("sqlite:///mlflow.db")
+mlflow.set_experiment("delivery-time-prediction")
+
+for depth in [4, 8, 12]:
+
+    with mlflow.start_run(run_name=f"rf-depth-{depth}"):
+
+        model = RandomForestRegressor(
+            n_estimators=150,
+            max_depth=depth,
+            random_state=42
+        )
+
+        model.fit(X_train, y_train)
+
+        predictions = model.predict(X_test)
+        mae = mean_absolute_error(y_test, predictions)
+
+        mlflow.log_param("n_estimators", 150)
+        mlflow.log_param("max_depth", depth)
+
+        mlflow.log_metric("mae", mae)
+
+        mlflow.sklearn.log_model(
+            model,
+            name="model"
+        )
+
+        mlflow.log_artifact("params.yaml")
+```
+
+This creates three separate runs and records their settings, scores, models and configuration file.
+
+---
+
+## Section C — Reading and Comparing Runs
+
+### Q1. Interpret a run with `max_depth=8`, `n_estimators=150` and MAE 2.427. What does this tell you?
+
+**Answer:**
+
+The run used a Random Forest model with 150 estimators and a maximum tree depth of 8.
+
+Its MAE is 2.427 minutes, meaning the model's predictions differ from actual delivery times by approximately 2.427 minutes on average.
+
+Lower MAE indicates better prediction performance when models are evaluated on the same test dataset.
+
+### Q2. Why is it incorrect to compare MAE values calculated using different test splits?
+
+**Answer:**
+
+Different test splits may contain different examples and difficulty levels.
+
+Therefore, an MAE difference may be caused by the test data rather than the model itself.
+
+Models should be compared using the same test dataset and evaluation method to ensure a fair comparison.
+
+### Q3. Choose between `rf-n150-d8` with MAE 2.427 and `rf-n300-d12` with MAE 2.379. Justify your choice.
+
+**Answer:**
+
+The `rf-n300-d12` model has a slightly lower MAE of 2.379 minutes, compared with 2.427 minutes for `rf-n150-d8`.
+
+However, the improvement is only:
+
+\[
+2.427-2.379=0.048\text{ minutes}
+\]
+
+This is approximately 2.88 seconds.
+
+I would prefer `rf-n150-d8` because it is simpler and may require fewer computational resources, while its prediction performance is very close to the larger model.
+
+The final choice should also consider inference speed and resource cost.
+
+---
+
+## Section D — The Tracking Server
+
+### Q1. Explain the relationship between `mlflow.set_tracking_uri(...)` in the training script and `--backend-store-uri` on the server command. What happens if they point to different stores?
+
+**Answer:**
+
+`mlflow.set_tracking_uri()` tells the training script where experiment data should be stored.
+
+`--backend-store-uri` tells the MLflow tracking server which backend database it should read.
+
+Both should point to the same tracking store.
+
+If they point to different stores, the training script may save runs in one database while the browser displays another. As a result, the browser may show an empty or incomplete run list.
+
+### Q2. A classmate follows a 2021 blog and runs plain `mlflow ui` in a folder with no `mlflow.db`. Predict what happens on MLflow 3 and write the corrected command.
+
+**Answer:**
+
+Older tutorials may use the default file-based tracking store and commands that are not appropriate for the MLflow 3 setup used in this lecture.
+
+For this project, the tracking server should explicitly use the SQLite backend.
+
+Correct command:
+
+```bash
+mlflow server \
+  --backend-store-uri sqlite:///mlflow.db \
+  --port 5000
+```
+
+The training script must also use:
+
+```python
+mlflow.set_tracking_uri("sqlite:///mlflow.db")
+```
+
+Both must refer to the same database.
+
+### Q3. Build: Start the tracking server, open the run list in the browser, take a screenshot and name the file where the runs live.
+
+**Answer:**
+
+**Step 1: Start the server**
+
+```bash
+mlflow server \
+  --backend-store-uri sqlite:///mlflow.db \
+  --port 5000
+```
+
+**Step 2: Open the browser**
+
+```text
+http://127.0.0.1:5000
+```
+
+**Step 3:** Open the experiment and verify that the three runs are visible.
+
+**Step 4:** Take a screenshot of the run list.
+
+**Step 5:** Stop the server.
+
+The runs are stored in:
+
+```text
+mlflow.db
+```
+
+The screenshot and actual database presence must be verified on the user's machine.
+
+---
+
+# LECTURE 12 — The Registry Decides What Ships
+
+## Section A — Why a Model Registry?
+
+### Q1. Differentiate a run, a registered model and a model version. What problem does a registry solve beyond tracking?
+
+**Answer:**
+
+- **Run:** A single training attempt containing parameters, metrics, artifacts and a model.
+- **Registered Model:** A shared, named model entry in the MLflow Model Registry.
+- **Model Version:** A numbered version of a registered model that points to a model produced by a particular run.
+
+A registry provides a central name and version history for models. It makes model selection and deployment easier than manually using run IDs or model files.
+
+### Q2. Three runs have MAE values 3.529, 2.426 and 2.377. Which one would you register, why, and what version number will it receive if the registered model already has one version?
+
+**Answer:**
+
+I would register the third run because it has the lowest MAE of 2.377 minutes.
+
+A lower MAE means better prediction performance on the same test dataset.
+
+If the registered model already has Version 1, registering this model under the same name creates **Version 2**.
+
+### Q3. Build: Register the best run in the Lab-6 tracking store. Show two confirmation lines and evidence.
+
+**Answer:**
+
+Use the actual run ID of the best run.
+
+```python
+import mlflow
+
+mlflow.set_tracking_uri("sqlite:///mlflow.db")
+
+run_id = "YOUR_BEST_RUN_ID"
+
+model_uri = f"runs:/{run_id}/model"
+
+result = mlflow.register_model(
+    model_uri=model_uri,
+    name="delivery-time-model"
+)
+
+print("Registered model:", result.name)
+print("Version:", result.version)
+```
+
+Expected form of confirmation:
+
+```text
+Registered model: delivery-time-model
+Version: <actual version number>
+```
+
+The actual run ID, returned version and screenshot must come from the user's MLflow environment.
+
+---
+
+## Section B — Registering Versions
+
+### Q1. What does `Created version '2'` mean? Explain the name, version counter and actual model file location.
+
+**Answer:**
+
+`Created version '2'` means:
+
+1. A registered model with the specified name has received a new version.
+2. The model is now identified as Version 2 under that registered name.
+3. The version points to the model artifact stored by the source MLflow run.
+
+The registry does not necessarily create a new physical copy of the model file. It maintains a reference to the source model artifact.
+
+### Q2. A team creates a fresh registered-model name every week. Give two concrete problems and write the correct registration call.
+
+**Answer:**
+
+Problems:
+
+1. Model versions become scattered across different names, making version history difficult to maintain.
+2. Serving applications and teammates cannot rely on one stable model name.
+
+Correct registration:
+
+```python
+mlflow.register_model(
+    model_uri=f"runs:/{run_id}/model",
+    name="delivery-time-model"
+)
+```
+
+The same registered-model name should be reused so that new registrations create new versions.
+
+### Q3. Build: Register a second run as Version 2 and show both versions and their source runs.
+
+**Answer:**
+
+```python
+import mlflow
+
+mlflow.set_tracking_uri("sqlite:///mlflow.db")
+
+second_run_id = "YOUR_SECOND_RUN_ID"
+
+mlflow.register_model(
+    model_uri=f"runs:/{second_run_id}/model",
+    name="delivery-time-model"
+)
+```
+
+Then:
+
+1. Open the MLflow Model Registry.
+2. Select `delivery-time-model`.
+3. Verify Version 1 and Version 2.
+4. Open each version and check its source run.
+5. Take a screenshot showing both versions.
+
+The version number and source run must be verified from the actual registry.
+
+---
+
+## Section C — Model Lifecycle
+
+### Q1. Explain the classic Staging/Production lifecycle and the MLflow 3 approach using aliases and tags.
+
+**Answer:**
+
+In the classic model lifecycle, versions were moved through stages such as:
+
+- Staging: Model is being tested.
+- Production: Model is serving real users.
+
+In MLflow 3, the classic stages are deprecated. Aliases and tags are used instead.
+
+Examples:
+
+- `@champion`: The currently selected model for serving.
+- `@challenger`: A candidate model being evaluated.
+
+Aliases provide a flexible way to identify the model that should be used by the application.
+
+### Q2. A serving script loads `models:/delivery-time-model/2`. Version 3 is promoted to champion, but users still receive predictions from the old version. Rewrite the URI.
+
+**Answer:**
+
+The script loads a fixed model version, Version 2. Therefore, changing the champion alias does not affect the script.
+
+Correct URI:
+
+```python
+model = mlflow.pyfunc.load_model(
+    "models:/delivery-time-model@champion"
+)
+```
+
+Now the serving application loads whichever version is currently assigned the `champion` alias.
+
+### Q3. Build: Set champion to Version 1 and then Version 2. What evidence should be checked before real promotion?
+
+**Answer:**
+
+**Set champion to Version 1:**
+
+```python
+from mlflow import MlflowClient
+
+client = MlflowClient()
+
+client.set_registered_model_alias(
+    name="delivery-time-model",
+    alias="champion",
+    version=1
+)
+```
+
+**Move champion to Version 2:**
+
+```python
+client.set_registered_model_alias(
+    name="delivery-time-model",
+    alias="champion",
+    version=2
+)
+```
+
+Before promotion, check:
+
+1. MAE and other evaluation metrics on the same test dataset.
+2. Whether the model passes the required quality gate.
+3. Whether the model has been reviewed and approved.
+4. Whether the new model performs acceptably in relevant test cases.
+
+Changing an alias is a deployment decision and should be supported by evidence.
+
+---
+
+# LECTURE 13 — The Model Gets an Address: Serving Fundamentals
+
+## Section A — Why a Model Needs an Address
+
+### Q1. Why can't a Kotlin application directly use the trained Python model? How does HTTP solve this problem?
+
+**Answer:**
+
+A Kotlin application cannot directly import Python libraries or reliably load a Python-specific model file such as a pickle model.
+
+HTTP solves this problem by providing a common communication protocol.
+
+The model is hosted behind an HTTP endpoint. The Kotlin application sends a request containing input data and receives a prediction in JSON format.
+
+Therefore, applications written in different programming languages can use the same model.
+
+### Q2. A stateless server remembers the last order. Explain two scalability problems this can create.
+
+**Answer:**
+
+If a server depends on remembering previous requests, it creates two problems:
+
+1. **Server dependency:** A later request must reach the same server that handled the earlier request. Another server may not have the required information.
+2. **Scaling difficulty:** Load balancing becomes harder because requests depend on server-specific stored state.
+
+A stateless server avoids these problems by making each request contain all the information needed to process it.
+
+### Q3. Draw the client/request JSON/server/model/response architecture. Label the machines and model location.
+
+**Answer:**
+
+```text
++---------------------------+
+| Client Machine            |
+|                           |
+| Kotlin / JavaScript App   |
++-------------+-------------+
+              |
+              | HTTP POST
+              | JSON Order
+              v
++---------------------------+
+| Server Machine            |
+|                           |
+| HTTP API / MLflow Server  |
+|            |              |
+|            v              |
+|      Trained ML Model     |
+|            |              |
+|            v              |
+|      Prediction           |
++-------------+-------------+
+              |
+              | HTTP Response
+              | JSON Prediction
+              v
++---------------------------+
+| Client Machine            |
+| Displays delivery time    |
++---------------------------+
+```
+
+The client sends an order in JSON format using HTTP POST. The server passes the input to the trained model and returns the prediction as a JSON response.
+
+---
+
+## Section B — JSON Payloads and HTTP Methods
+
+### Q1. Explain why prediction requests use POST rather than GET, and what the `Content-Type: application/json` header tells the server.
+
+**Answer:**
+
+Prediction requests use POST because the client sends input data in the request body for processing.
+
+GET is mainly used to retrieve resources and is not suitable for sending prediction input in a request body.
+
+The header:
+
+```text
+Content-Type: application/json
+```
+
+tells the server that the request body contains JSON data and should be parsed accordingly.
+
+### Q2. A client sends `{'distance_km': 4.2}` and receives status 400 with "Expecting property name enclosed in double quotes". State what is wrong, write the corrected payload and name the successful status code.
+
+**Answer:**
+
+The payload uses single quotes, whereas valid JSON requires double quotes around property names and string values.
+
+Incorrect:
+
+```text
+{'distance_km': 4.2}
+```
+
+Correct:
+
+```json
+{
+  "distance_km": 4.2,
+  "prep_time_min": 15,
+  "traffic_level": 2,
+  "rain": 0
+}
+```
+
+The successful HTTP response status is:
+
+```text
+200 OK
+```
+
+### Q3. Build: Write the full dataframe_split JSON payload for two orders: 2.0 km/10 min/traffic 1/dry and 9.5 km/25 min/traffic 3/raining. Check it with `json.loads`.
+
+**Answer:**
+
+**JSON payload:**
+
+```json
+{
+  "dataframe_split": {
+    "columns": [
+      "distance_km",
+      "prep_time_min",
+      "traffic_level",
+      "rain"
+    ],
+    "data": [
+      [2.0, 10, 1, 0],
+      [9.5, 25, 3, 1]
+    ]
+  }
+}
+```
+
+**Python validation:**
+
+```python
+import json
+
+payload = """
+{
+  "dataframe_split": {
+    "columns": [
+      "distance_km",
+      "prep_time_min",
+      "traffic_level",
+      "rain"
+    ],
+    "data": [
+      [2.0, 10, 1, 0],
+      [9.5, 25, 3, 1]
+    ]
+  }
+}
+"""
+
+parsed = json.loads(payload)
+
+print(parsed)
+```
+
+`json.loads()` converts valid JSON text into a Python dictionary. If the JSON is invalid, it raises a `JSONDecodeError`.
+
+---
+
+## Section C — Native Serving
+
+### Q1. Explain `mlflow models serve -m "models:/delivery-time-model@champion"` step by step. What does the URI name, why must the tracking URI be set, and what process runs?
+
+**Answer:**
+
+The command serves the registered model through an HTTP endpoint.
+
+1. `mlflow models serve` starts the model-serving process.
+2. `-m` specifies the model URI to load.
+3. `models:/delivery-time-model@champion` identifies the registered model named `delivery-time-model` and its `champion` alias.
+4. The tracking URI tells MLflow where the registry information and model artifacts are stored.
+5. MLflow loads the selected model and starts a serving process using Uvicorn.
+
+Example:
+
+```bash
+export MLFLOW_TRACKING_URI=sqlite:///mlflow.db
+
+mlflow models serve \
+  -m "models:/delivery-time-model@champion" \
+  --port 5001 \
+  --env-manager local
+```
+
+The model can then receive prediction requests through HTTP.
+
+### Q2. Your serve command prints Uvicorn running on `http://127.0.0.1:5001`. A classmate on lab Wi-Fi gets connection refused. Explain why and give the corrected command.
+
+**Answer:**
+
+`127.0.0.1` is the loopback address. It allows only the local machine to access the server.
+
+A classmate on another machine cannot access the service through your loopback address.
+
+Corrected command:
+
+```bash
+mlflow models serve \
+  -m "models:/delivery-time-model@champion" \
+  --host 0.0.0.0 \
+  --port 5001 \
+  --env-manager local
+```
+
+`0.0.0.0` makes the server listen on all network interfaces. The classmate must use the host machine's reachable LAN IP address, and firewall/network rules must permit the connection.
+
+### Q3. Build: Serve your registered champion locally. Show the startup line, successful `/ping`, and one `/invocations` call.
+
+**Answer:**
+
+**Step 1: Set tracking URI**
+
+```bash
+export MLFLOW_TRACKING_URI=sqlite:///mlflow.db
+```
+
+**Step 2: Start serving**
+
+```bash
+mlflow models serve \
+  -m "models:/delivery-time-model@champion" \
+  --port 5001 \
+  --env-manager local
+```
+
+**Step 3: Test health**
+
+```bash
+curl http://127.0.0.1:5001/ping
+```
+
+Expected successful response:
+
+```text
+HTTP 200
+```
+
+**Step 4: Create `order.json`**
+
+```json
+{
+  "dataframe_split": {
+    "columns": [
+      "distance_km",
+      "prep_time_min",
+      "traffic_level",
+      "rain"
+    ],
+    "data": [
+      [4.2, 15, 2, 1]
+    ]
+  }
+}
+```
+
+**Step 5: Send prediction request**
+
+```bash
+curl -X POST http://127.0.0.1:5001/invocations \
+  -H "Content-Type: application/json" \
+  -d @order.json
+```
+
+The actual prediction and startup output must be copied from the user's terminal.
+
+---
+
+# LECTURE 14 — Letting Other Software Call It
+
+## Section A — Why a Model Needs an Address
+
+### Q1. Explain what an API is in two sentences. Differentiate GET from POST and say which one a prediction endpoint should use and why.
+
+**Answer:**
+
+An API (Application Programming Interface) is a defined way for two software applications to communicate with each other. It specifies the address, request format and response format that applications must follow.
+
+- **GET:** Used to retrieve information without changing server resources.
+- **POST:** Used to send data to the server for processing.
+
+A prediction endpoint should use POST because it needs to receive input features in the request body and process them through the machine-learning model.
+
+### Q2. A team ships its model by putting `model.pkl` in a shared-drive folder every Friday. List three specific problems and say what an API fixes in each case.
+
+**Answer:**
+
+Problems:
+
+1. **Python dependency issue:** Other teams may not have compatible Python libraries.  
+   **API solution:** Clients communicate using HTTP and JSON without loading the Python model directly.
+
+2. **Multiple inconsistent copies:** Different teams may use different model versions.  
+   **API solution:** A central service provides predictions using one controlled model version.
+
+3. **Manual updates:** Every team must download the latest model file whenever it changes.  
+   **API solution:** The server can update the model without requiring clients to download it again.
+
+### Q3. Build: Design the API for the delivery-time model. Give the address, verb, exact JSON sent and exact JSON response. Include one field to avoid breaking callers later.
+
+**Answer:**
+
+**API address:**
+
+```text
+POST /predict
+```
+
+**Request JSON:**
+
+```json
+{
+  "distance_km": 4.2,
+  "prep_time_min": 15,
+  "traffic_level": 2,
+  "rain": 1
+}
+```
+
+**Response JSON:**
+
+```json
+{
+  "delivery_min": 35.4,
+  "model_version": "1.0.0"
+}
+```
+
+The `model_version` field is useful because it tells the client which model version generated the prediction.
+
+It also allows the server to update its model without changing the basic response structure expected by clients.
+
+---
+
+## Section B — Building the Endpoint
+
+### Q1. Differentiate Flask and FastAPI, naming two things FastAPI does for you that Flask leaves to you. Explain what a Pydantic model does at runtime.
+
+**Answer:**
+
+| Flask | FastAPI |
+|---|---|
+| Older, lightweight web framework | Modern framework designed for APIs |
+| Input validation is generally handled manually or with extensions | Validation can be generated from type hints and Pydantic models |
+| Documentation must generally be added separately | Automatically generates interactive API documentation |
+| Primarily synchronous style | Supports synchronous and asynchronous endpoints |
+
+Two benefits of FastAPI are:
+
+1. Automatic request validation.
+2. Automatic interactive documentation at `/docs`.
+
+A Pydantic model defines the expected structure and constraints of request data. At runtime, FastAPI uses it to validate incoming JSON before passing the data to the endpoint function.
+
+### Q2. An endpoint reads `model = joblib.load("m.pkl")` as the first line inside `predict()`. Explain what happens under load and write the corrected structure in three or four lines.
+
+**Answer:**
+
+If the model is loaded inside `predict()`, it is loaded again for every request.
+
+This causes unnecessary disk operations, increases response time and wastes resources when many requests arrive.
+
+**Correct structure:**
+
+```python
+import joblib
+
+model = joblib.load("m.pkl")  # Load once at startup
+
+def predict(order):
+    prediction = model.predict(order)
+    return float(prediction[0])
+```
+
+The model is loaded once and reused for every prediction request.
+
+### Q3. Build: Wrap your delivery-time model in FastAPI with `/health` and `/predict`. Load the model once, validate four inputs and return prediction with a version string.
+
+**Answer:**
+
+Example `app.py`:
+
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+import joblib
+
+app = FastAPI(
+    title="Delivery Time Predictor",
+    version="1.0.0"
+)
+
+# Load model once when application starts
+_model = joblib.load("model.joblib")
+
+
+class Order(BaseModel):
+    distance_km: float = Field(..., gt=0, le=50)
+    prep_time_min: int = Field(..., ge=0, le=120)
+    traffic_level: int = Field(..., ge=1, le=3)
+    rain: int = Field(..., ge=0, le=1)
+
+
+class Prediction(BaseModel):
+    delivery_min: float
+    model_version: str
+
+
+@app.get("/health")
+def health():
+    return {
+        "status": "ok",
+        "model_loaded": True
+    }
+
+
+@app.post("/predict", response_model=Prediction)
+def predict(order: Order):
+
+    row = [[
+        order.distance_km,
+        order.prep_time_min,
+        order.traffic_level,
+        order.rain
+    ]]
+
+    minutes = float(_model.predict(row)[0])
+
+    return Prediction(
+        delivery_min=round(minutes, 1),
+        model_version="1.0.0"
+    )
+```
+
+Run:
+
+```bash
+python -m uvicorn app:app --host 0.0.0.0 --port 8000
+```
+
+Example request:
+
+```json
+{
+  "distance_km": 9.5,
+  "prep_time_min": 25,
+  "traffic_level": 3,
+  "rain": 1
+}
+```
+
+Illustrative lecture response:
+
+```json
+{
+  "delivery_min": 69.7,
+  "model_version": "1.0.0"
+}
+```
+
+The model path must point to the actual trained model file. The prediction above is the lecture's example, not a guaranteed result from another model.
+
+---
+
+## Section C — Validation and Documentation
+
+### Q1. Explain where the interactive documentation page comes from, why it cannot drift out of date, and what status code FastAPI returns for invalid input.
+
+**Answer:**
+
+FastAPI automatically generates interactive documentation at:
+
+```text
+/docs
+```
+
+It uses:
+
+- API route definitions.
+- Python type hints.
+- Pydantic request and response models.
+
+The documentation is generated from the actual application code. Therefore, changes in the API schema are reflected automatically, reducing the possibility of outdated documentation.
+
+For invalid request data, FastAPI returns:
+
+```text
+422 Unprocessable Entity
+```
+
+This means the request was received, but the supplied data failed validation.
+
+### Q2. Your `Order` model allows any float for `distance_km`. A caller sends `-5`. Describe what reaches the model and what it returns, then write the line that prevents it.
+
+**Answer:**
+
+If no validation is applied, the negative distance may reach the machine-learning model.
+
+The model may generate a meaningless prediction because negative delivery distance is not valid input.
+
+The following Pydantic field prevents it:
+
+```python
+distance_km: float = Field(..., gt=0, le=50)
+```
+
+Here:
+
+- `gt=0` means distance must be greater than zero.
+- `le=50` means distance cannot exceed 50.
+- `...` means the field is required.
+
+FastAPI rejects invalid values before the prediction function runs.
+
+### Q3. Build: Add field limits to every input, then send three bad requests: negative distance, traffic level 9 and a missing field. Record the status code and message for each.
+
+**Answer:**
+
+**Step 1: Define validation rules**
+
+```python
+class Order(BaseModel):
+    distance_km: float = Field(..., gt=0, le=50)
+    prep_time_min: int = Field(..., ge=0, le=120)
+    traffic_level: int = Field(..., ge=1, le=3)
+    rain: int = Field(..., ge=0, le=1)
+```
+
+**Step 2: Test negative distance**
+
+Request:
+
+```json
+{
+  "distance_km": -5,
+  "prep_time_min": 12,
+  "traffic_level": 2,
+  "rain": 0
+}
+```
+
+Expected status:
+
+```text
+422 Unprocessable Entity
+```
+
+Expected validation meaning: `distance_km` must be greater than 0.
+
+**Step 3: Test invalid traffic level**
+
+Request:
+
+```json
+{
+  "distance_km": 4.2,
+  "prep_time_min": 12,
+  "traffic_level": 9,
+  "rain": 0
+}
+```
+
+Expected status:
+
+```text
+422 Unprocessable Entity
+```
+
+Expected validation meaning: `traffic_level` must be between 1 and 3.
+
+**Step 4: Test missing field**
+
+Request:
+
+```json
+{
+  "distance_km": 4.2,
+  "prep_time_min": 12,
+  "traffic_level": 2
+}
+```
+
+Expected status:
+
+```text
+422 Unprocessable Entity
+```
+
+Expected validation meaning: the required `rain` field is missing.
+
+**Conclusion:**
+
+These validation messages help the Android team identify exactly which field is incorrect and correct the request without needing to debug the model.
+
+Exact error-message wording can vary by Pydantic/FastAPI version. Actual status codes and response bodies should be recorded from the running service.
+
+---
+
+# LAST-MINUTE REVISION — LECTURES 09–14
+
+| Lecture | Most important concepts |
+|---|---|
+| L09 | Hidden state, functions, classes, refactoring, project structure, editable installation |
+| L10 | YAML configuration, `safe_load`, pytest, assert, parametrize, ML model testing |
+| L11 | MLflow experiment tracking, parameters, metrics, artifacts, model, tracking server |
+| L12 | Model Registry, registered model, versions, aliases, champion and challenger |
+| L13 | REST, HTTP, JSON, GET vs POST, MLflow native serving, `/ping`, `/invocations` |
+| L14 | API, Flask vs FastAPI, Pydantic, `/health`, `/predict`, validation, 422, `/docs` |
+
+## Must-Remember Commands
+
+```bash
+# L09 — Install package
+pip install -e .
+
+# L10 — Run tests
+python -m pytest -q
+
+# L11 — Start MLflow tracking server
+mlflow server --backend-store-uri sqlite:///mlflow.db --port 5000
+
+# L12 — Load champion model
+models:/delivery-time-model@champion
+
+# L13 — Serve registered model
+mlflow models serve -m "models:/delivery-time-model@champion" --port 5001 --env-manager local
+
+# L14 — Start FastAPI
+python -m uvicorn app:app --host 0.0.0.0 --port 8000
+```
+
+## Important Differences to Memorise
+
+| Comparison | Difference |
+|---|---|
+| Notebook vs Package | Notebook is for exploration; package is reusable and testable software. |
+| Function vs Class | Function performs a task; class maintains state and groups related behaviour. |
+| Parameter vs Metric | Parameter is a training setting; metric measures model performance. |
+| Run vs Registered Model | Run is one experiment; registered model is a named model with versions. |
+| Version vs Alias | Version is a numbered model entry; alias is a movable name such as champion. |
+| GET vs POST | GET retrieves information; POST sends data for processing. |
+| MLflow Serving vs FastAPI | MLflow provides native model serving; FastAPI provides a custom API with validation and documentation. |
+| 400 vs 422 | 400 indicates a bad request; 422 indicates the request data failed validation. |
+| `/ping` vs `/invocations` | `/ping` checks serving health; `/invocations` accepts prediction requests. |
+| `/health` vs `/predict` | `/health` checks the custom API; `/predict` generates a prediction. |
+
+**Exam tip:** For a 6-mark answer, write the definition, explain the working, add a small example and mention two benefits. For an 8-mark Build question, include the relevant code/commands, explain the flow and state what output should be verified.
