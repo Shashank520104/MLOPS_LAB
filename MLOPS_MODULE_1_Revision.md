@@ -1,73 +1,133 @@
 # SCSE3040 — Machine Learning Operations
-# MODULE 1: COMPLETE REVISION NOTES
+# MODULE 1: FINAL EXAM REVISION
 ### Lectures 1–6 | Bennett University | B.Tech CSE
 
 ---
 
-# LECTURE 1 — MEET THE PROJECT: ONE MODEL, TWENTY-EIGHT LECTURES
+# LECTURE 1 — INTRODUCTION TO MLOPS
 
-## 1. What is the Project?
+## 1. Food Delivery Time Prediction Project
 
-We are building a **Food Delivery Time Prediction System**.
+### What are we building?
 
-Its purpose is to predict how much time a food delivery will take.
+Hum ek **Food Delivery Time Prediction System** bana rahe hain.
 
-**Input features:**
-- `distance_km` — distance between restaurant and customer.
-- `prep_time_min` — food preparation time.
-- `traffic_level` — traffic level (1–3).
-- `rain` — whether it is raining (0 or 1).
+Iska kaam restaurant se customer tak food pahunchne mein kitna time lagega, predict karna hai.
+
+**Input Features:**
+
+- `distance_km`: Restaurant aur customer ke beech distance.
+- `prep_time_min`: Food prepare hone mein lagne wala time.
+- `traffic_level`: Traffic level (1–3).
+- `rain`: Rain ho rahi hai ya nahi (0 or 1).
 
 **Output / Target:**
-- `delivery_min` — predicted delivery time in minutes.
 
-Example: If the inputs indicate high traffic and long distance, the model may predict 45 minutes.
+- `delivery_min`: Predicted delivery time.
+
+**Example:** Agar distance zyada hai, traffic heavy hai aur rain ho rahi hai, toh model delivery time 45 minutes predict kar sakta hai.
+
+**Exam answer:** A Food Delivery Time Prediction System is a machine learning application that predicts delivery time using features such as distance, preparation time, traffic and weather conditions.
 
 ## 2. What is MLOps?
 
-MLOps stands for **Machine Learning Operations**.
+**Full Form:** Machine Learning Operations.
 
-It combines Machine Learning, software engineering and operations practices to build, deploy, manage and monitor ML models reliably in production.
+MLOps combines Machine Learning, software engineering and operations practices to build, deploy, manage and monitor ML models reliably in production.
 
-**Remember:** A model working in a notebook is not necessarily a production-ready application.
+### Easy Explanation
 
-## 3. Eight Tools in the ML Project
+Socho tumne notebook mein ek ML model train kiya. Notebook mein prediction bilkul sahi aa rahi hai.
+
+Lekin ab real users ko model use karwana hai. Model ko API banana padega, dependencies manage karni padengi, deploy karna padega aur check karna padega ki time ke saath performance kharab toh nahi ho rahi.
+
+In sabhi activities ko systematically manage karna hi MLOps hai.
+
+**Remember:** Notebook mein model chal jaana aur real-world production mein reliably chalna dono alag cheezein hain.
+
+**Exam-ready answer:** MLOps is a set of practices that combines machine learning, software engineering and operations to automate and manage the ML lifecycle, ensuring reliable deployment, reproducibility and continuous monitoring of machine learning models.
+
+## 3. Eight Tools Used in the ML Project
 
 | Tool | Purpose |
 |---|---|
-| Jupyter Notebook | Experiment and train models |
-| Package / Virtual Environment | Manage dependencies |
-| MLflow | Track experiments and models |
-| FastAPI | Expose model through an API |
-| Docker | Package application with dependencies |
+| Jupyter Notebook | Experiment and train ML models |
+| Package / Virtual Environment | Manage project dependencies |
+| MLflow | Track experiments, metrics and models |
+| FastAPI | Expose the model through an API |
+| Docker | Package application and dependencies |
 | Kubernetes | Manage and scale containers |
 | CI/CD | Automate testing and deployment |
-| Monitoring | Track model and application performance |
+| Monitoring | Track application and model performance |
 
-**Flow:**
+**Overall flow:**
 
-Notebook → Package → MLflow → FastAPI → Docker → Kubernetes → CI/CD → Monitoring
+`Notebook → Package → MLflow → FastAPI → Docker → Kubernetes → CI/CD → Monitoring`
+
+### Understand the flow
+
+1. **Notebook:** Model develop aur train karte hain.
+2. **Package:** Required libraries aur dependencies manage karte hain.
+3. **MLflow:** Experiments aur model performance track karte hain.
+4. **FastAPI:** Model ko API ke through accessible banate hain.
+5. **Docker:** Application ko dependencies ke saath package karte hain.
+6. **Kubernetes:** Containers ko manage aur scale karta hai.
+7. **CI/CD:** Testing aur deployment automate karta hai.
+8. **Monitoring:** Check karta hai ki application aur model production mein sahi perform kar rahe hain ya nahi.
 
 ## 4. Important Development Concepts
 
-**Google Colab:** Cloud-based environment used to run Python notebooks without depending on local hardware.
+### Google Colab
 
-**Local Environment:** Running the project on our own computer.
+Google Colab is a cloud-based environment used to run Python notebooks without depending entirely on local hardware.
 
-**Virtual Environment:** An isolated Python environment that maintains project-specific dependencies and avoids package conflicts.
+**Easy:** Apne laptop par heavy setup ki zarurat nahi; cloud resources use karke notebook run kar sakte ho.
 
-**Git Clone:** Downloads an existing Git repository to the local computer.
+### Local Environment
 
-**requirements.txt:** Contains the Python packages and their dependencies required by a project.
+Running the project on our own computer.
 
-**.gitignore:** Specifies files and folders that Git should ignore, such as virtual environments, datasets and secret files.
+### Virtual Environment
 
-Important commands:
+A virtual environment is an isolated Python environment that manages project-specific dependencies and prevents package conflicts.
+
+**Example:** Project A ko NumPy ka old version chahiye aur Project B ko new version. Virtual environments dono projects ki dependencies separate rakhte hain.
+
+### Git Clone
+
+Downloads an existing remote Git repository to the local computer.
 
 ```bash
 git clone <repository-url>
-python -m venv .venv
+```
+
+### requirements.txt
+
+Contains the Python packages and dependencies required by a project.
+
+```bash
 pip install -r requirements.txt
+```
+
+### .gitignore
+
+Specifies files and folders that Git should ignore, such as virtual environments, datasets and secret files.
+
+Example:
+
+```text
+.venv/
+.env
+__pycache__/
+data/
+```
+
+### Virtual Environment Commands
+
+Create:
+
+```bash
+python -m venv .venv
 ```
 
 Activate on Windows:
@@ -76,44 +136,71 @@ Activate on Windows:
 .venv\Scripts\activate
 ```
 
+**Exam point:** Virtual environments improve dependency isolation and reduce package conflicts.
+
 ---
 
 # LECTURE 2 — WHY MLOPS? FROM NOTEBOOK TO REAL USERS
 
-## 1. Why do we need MLOps?
+## 1. Why Do We Need MLOps?
 
-A Machine Learning model may work perfectly in a notebook but fail after deployment because of:
-- Different environments.
-- Changing data.
-- Model performance degradation.
-- Dependency issues.
-- Deployment failures.
+A machine learning model may work perfectly in a notebook but fail after deployment because of:
 
-MLOps makes ML systems reliable and manageable in production.
+1. Different environments.
+2. Changing production data.
+3. Model performance degradation.
+4. Dependency conflicts.
+5. Deployment failures.
+
+**Easy explanation:** Notebook mein tumhare system par model chal raha hai. Lekin real user ke system ya cloud par dependencies missing ho sakti hain. Aur kuch months baad real-world data change ho sakta hai, jis se predictions inaccurate ho sakti hain.
+
+MLOps in problems ko systematically handle karta hai.
+
+**Exam-ready answer:** MLOps is required to make machine learning systems reliable in production by managing dependencies, reproducibility, deployment, versioning and continuous monitoring.
 
 ## 2. Three Promises of MLOps
 
-| Promise | Meaning |
-|---|---|
-| Repeatable | Same code, data and environment should reproduce the result |
-| Reachable | Model should be available to real users through an application/API |
-| Watched | Model performance and data should be continuously monitored |
+| Promise | Meaning | Easy Explanation |
+|---|---|---|
+| Repeatable | Same code, data and environment should reproduce results | Same setup se experiment dobara run karne par comparable result mile |
+| Reachable | Model should be accessible to users | Users API/application ke through model use kar saken |
+| Watched | Model and application should be monitored | Model ki performance continuously check ho |
 
-## 3. ML Lifecycle
+### Remember these three words
 
-**Collect Data → Build Features → Train → Evaluate → Deploy → Monitor → Collect Data**
+- Repeatable = Reproduce
+- Reachable = Accessible
+- Watched = Monitor
 
-Explanation:
+**Exam-ready answer:** The three promises of MLOps are Repeatable, Reachable and Watched. They ensure reproducible experiments, accessible deployed models and continuous monitoring of production performance.
 
-1. Collect Data: Gather raw data.
-2. Build Features: Convert raw data into useful model inputs.
-3. Train: Train the ML model.
-4. Evaluate: Measure model performance.
-5. Deploy: Make the model available to users.
-6. Monitor: Check model performance and detect problems.
-7. Collect Data: Use new data to improve or retrain the model.
+## 3. Machine Learning Lifecycle
 
-It is a continuous cycle, not a one-time process.
+**Flow:**
+
+`Collect Data → Build Features → Train → Evaluate → Deploy → Monitor → Collect Data`
+
+### Explanation
+
+1. **Collect Data:** Raw data gather karna.
+2. **Build Features:** Raw data ko useful input variables mein convert karna.
+3. **Train:** Collected data se ML model train karna.
+4. **Evaluate:** Metrics ke through model ki performance check karna.
+5. **Deploy:** Model ko real users ke liye available karna.
+6. **Monitor:** Production mein data aur model performance check karna.
+7. **Collect Data:** New production data collect karke improvement ya retraining karna.
+
+**Important:** ML lifecycle ek continuous cycle hai, one-time process nahi.
+
+### Food Delivery Example
+
+- Collect Data: Previous food deliveries ka data.
+- Build Features: Distance, traffic, rain.
+- Train: Delivery-time prediction model train karna.
+- Evaluate: MAE aur RMSE check karna.
+- Deploy: API ke through model available karna.
+- Monitor: Predictions accurate hain ya nahi check karna.
+- Collect Data: New delivery records collect karna.
 
 ## 4. DevOps vs MLOps
 
@@ -125,62 +212,103 @@ It is a continuous cycle, not a one-time process.
 | Monitors application performance | Monitors application and model performance |
 | Handles software deployment | Handles model deployment and retraining |
 
+### Easy Explanation
+
+Normal software mein code change hone se output change ho sakta hai.
+
+ML mein output code ke saath training data aur model par bhi depend karta hai. Isliye MLOps mein code, data aur model teeno manage karne padte hain.
+
+**Exam-ready answer:** DevOps manages software development, testing and deployment, whereas MLOps extends these practices to machine learning systems by managing code, datasets, models, model evaluation and continuous monitoring.
+
 ## 5. Data Drift
 
-Data Drift occurs when the statistical distribution of incoming production data changes compared to the training data.
+**Definition:** Data Drift occurs when the statistical distribution of incoming production data changes compared to the training data.
 
-Example: A food delivery model was trained mostly on normal traffic data, but now receives much more heavy-traffic data.
+### Easy Example
 
-This change can reduce prediction accuracy.
+Model ko mostly normal traffic wale data par train kiya gaya tha.
+
+Lekin production mein ab heavy traffic wale orders zyada aane lage.
+
+Matlab model ko milne wale input data ka pattern change ho gaya. This is called Data Drift.
+
+**Exam point:** Data drift can reduce prediction accuracy, but drift alone does not always mean that model performance has degraded.
 
 ## 6. Model Degradation
 
-Model degradation means a model's predictive performance decreases over time.
+Model degradation means a decrease in a machine learning model's predictive performance over time.
 
-**Important difference:**
-- Data Drift: Input data distribution changes.
-- Model Degradation: Model performance becomes worse.
+### Easy Example
 
-Drift can contribute to degradation, but they are not identical.
+Pehle model ki MAE 2 minutes thi. Kuch months baad MAE 7 minutes ho gayi.
 
-## 7. Why Monitoring is Important?
+Matlab predictions pehle se less accurate ho gayi hain. This is model degradation.
 
-- Detects changing data.
-- Identifies declining model performance.
-- Helps decide when retraining is required.
-- Maintains reliability in production.
+### Data Drift vs Model Degradation
+
+| Data Drift | Model Degradation |
+|---|---|
+| Input data distribution changes | Predictive performance decreases |
+| Can be detected by comparing data distributions | Requires performance evaluation |
+| Does not always mean accuracy has decreased | Directly indicates worse model performance |
+
+**Remember:** Drift input data ke change ko batata hai. Degradation model ki performance kharab hone ko batata hai.
+
+## 7. Why is Monitoring Important?
+
+Monitoring is important because it:
+
+1. Detects changes in production data.
+2. Identifies declining model performance.
+3. Helps decide when retraining is required.
+4. Maintains reliability of the deployed model.
 
 ---
 
-# LECTURE 3 — FIRST PREDICTIONS: TWO QUESTIONS, ONE HONEST SCORE
+# LECTURE 3 — FIRST PREDICTIONS AND MODEL EVALUATION
 
 ## 1. Regression vs Classification
+
+### Regression
+
+Regression is a supervised learning technique used to predict continuous numerical values.
+
+Example: Predicting delivery time = 35 minutes.
+
+### Classification
+
+Classification is a supervised learning technique used to predict discrete class labels or categories.
+
+Example: Predicting whether an order will be Late or On-time.
 
 | Regression | Classification |
 |---|---|
 | Predicts numerical values | Predicts categories or labels |
 | Output is continuous | Output is a class |
-| Example: Delivery time = 35 minutes | Example: Late / On-time |
-| Metrics: MAE, RMSE | Metrics: Accuracy, Precision, Recall |
+| Example: 35 minutes | Example: Late / On-time |
+| MAE, RMSE | Accuracy, Precision, Recall |
 
-**Exam definition:**
-
-Regression is a supervised learning technique used to predict continuous numerical values, whereas classification predicts discrete class labels.
+**Memory trick:** Regression = Number; Classification = Category.
 
 ## 2. Train-Test Split
 
-Dataset is divided into two parts:
+Train-test split means dividing a dataset into two parts:
 
-- Training Set: Used to train the model.
-- Testing Set: Used to evaluate the model on unseen data.
+- **Training Set:** Used to train the model.
+- **Testing Set:** Used to evaluate the model on unseen data.
 
-Common split: **80% training and 20% testing.**
+### Example
 
-Example: For 600 rows:
-- Training = 480 rows.
-- Testing = 120 rows.
+Suppose we have 600 rows and use an 80:20 split.
 
-Python:
+- Training data = 480 rows.
+- Testing data = 120 rows.
+
+**Why do we need it?**
+
+Agar hum model ko sirf training data par test karenge, toh pata nahi chalega ki model unseen data par kitna achha perform karta hai.
+
+### Python Code
 
 ```python
 from sklearn.model_selection import train_test_split
@@ -190,181 +318,365 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 ```
 
-**random_state=42:** Ensures reproducibility by making the split consistent across runs.
+### What is random_state=42?
+
+It ensures that the same random train-test split can be reproduced across runs.
+
+**Exam point:** Reproducibility means obtaining the same split when the same data and random state are used.
 
 ## 3. Overfitting
 
-Overfitting occurs when a model learns the training data too closely, including noise, and performs poorly on unseen data.
+**Definition:** Overfitting occurs when a model learns the training data too closely, including noise, and performs poorly on unseen data.
 
-Example:
+### Easy Example
+
+Suppose:
+
 - Training error = 0
 - Testing error = 3.43
 
-The model memorised training examples instead of learning a general pattern.
+Model ne training examples almost perfectly memorise kar liye, lekin new data par achha perform nahi kiya.
 
-**Prevention:**
-- Limit model complexity.
-- Use train-test validation.
-- Apply regularization.
-- Use more representative training data.
+Iska matlab model ne general pattern seekhne ke bajaye training data ko memorise kar liya.
+
+### Prevention of Overfitting
+
+1. Limit model complexity.
+2. Use proper train-test validation.
+3. Apply regularization.
+4. Use more representative training data.
+
+**Exam-ready answer:** Overfitting is a condition in which a model performs very well on training data but poorly on unseen data because it has learned noise or specific patterns instead of general relationships.
 
 ## 4. Data Leakage
 
-Data leakage occurs when information from testing data or future information improperly influences model training.
+**Definition:** Data leakage occurs when information from testing data or future information improperly influences model training.
 
-It leads to unrealistically good evaluation results.
+### Easy Example
 
-**Prevention:**
-- Split data before fitting preprocessing steps.
-- Fit scalers and transformations only on training data.
-- Keep test data separate until evaluation.
+Suppose tumne complete dataset par scaling apply kar di aur uske baad train-test split kiya.
+
+Ab test data ki information bhi preprocessing ke through training process ko influence kar sakti hai.
+
+Isse evaluation unfairly optimistic ho sakta hai.
+
+### Prevention
+
+1. Split data before fitting preprocessing steps.
+2. Fit scalers and transformations only on training data.
+3. Keep test data separate until final evaluation.
+
+### Overfitting vs Data Leakage
+
+| Overfitting | Data Leakage |
+|---|---|
+| Model memorises training data | Unfair information enters training |
+| Performs poorly on unseen data | Can produce unrealistically good evaluation results |
+| Caused by excessive learning of training patterns/noise | Caused by incorrect data handling |
+
+**Memory trick:** Overfitting = Memorisation; Leakage = Information contamination.
 
 ## 5. Evaluation Metrics
 
+Evaluation metrics help us measure how accurately a model makes predictions.
+
 ### A. MAE — Mean Absolute Error
 
-MAE measures the average absolute difference between actual and predicted values.
+**Definition:** MAE measures the average absolute difference between actual and predicted values.
 
 Formula:
 
-MAE = (1/n) × Σ |Actual − Predicted|
+`MAE = (1/n) × Σ |Actual - Predicted|`
 
-Example:
+### Example
 
 Actual = [10, 20, 30]
 
 Predicted = [12, 18, 33]
 
-Absolute errors = [2, 2, 3]
+Step 1: Calculate absolute errors.
 
-MAE = (2 + 2 + 3) / 3 = **2.33**
+- |10 - 12| = 2
+- |20 - 18| = 2
+- |30 - 33| = 3
 
-Interpretation: The model's prediction is off by 2.33 units on average.
+Step 2: Calculate average.
 
-Lower MAE is better.
+`MAE = (2 + 2 + 3) / 3 = 2.33`
+
+**Interpretation:** Model ki prediction average 2.33 units se off hai.
+
+**Important:** Lower MAE means better prediction performance.
 
 ### B. RMSE — Root Mean Squared Error
 
-RMSE measures prediction error while penalising large errors more heavily.
+**Definition:** RMSE measures prediction error by taking the square root of the average squared differences between actual and predicted values.
 
 Formula:
 
-RMSE = √[(1/n) × Σ(Actual − Predicted)²]
+`RMSE = √[(1/n) × Σ(Actual - Predicted)²]`
 
-Important:
+### Easy Explanation
+
+MAE mein hum errors ka absolute value lete hain.
+
+RMSE mein hum errors ko square karte hain. Is wajah se large errors ko zyada penalty milti hai.
+
+**Important points:**
+
 - RMSE is sensitive to large errors.
 - Lower RMSE is better.
-- RMSE is always greater than or equal to MAE for the same errors.
+- RMSE is always greater than or equal to MAE for the same set of errors.
+
+### MAE vs RMSE
+
+| MAE | RMSE |
+|---|---|
+| Uses absolute errors | Uses squared errors |
+| Less sensitive to large errors | More sensitive to large errors |
+| Easy to interpret | Penalises large errors more |
+| Lower is better | Lower is better |
 
 ### C. Baseline Model
 
-A baseline is a simple reference model against which advanced models are compared.
+**Definition:** A baseline model is a simple reference model used to compare the performance of more advanced ML models.
 
-Example: Always predicting the average delivery time.
+### Example
 
-A useful ML model should perform better than the baseline.
+Food delivery system mein baseline model har order ke liye average delivery time predict karta hai.
+
+Suppose:
+
+- Baseline MAE = 10.32
+- Linear Regression MAE = 1.92
+
+Linear Regression baseline se better perform kar raha hai.
+
+**Important:** A useful ML model should perform better than a reasonable baseline.
 
 ### D. Classification Metrics
 
-**Accuracy:** Fraction of total predictions that are correct.
+#### Accuracy
 
-Accuracy = Correct Predictions / Total Predictions
+Accuracy measures the fraction of total predictions that are correct.
 
-**Precision:** Out of all positive predictions, how many were actually positive?
+`Accuracy = (TP + TN) / (TP + TN + FP + FN)`
 
-Precision = TP / (TP + FP)
+#### Precision
 
-**Recall:** Out of all actual positive cases, how many did the model correctly identify?
+Precision tells us: Out of all positive predictions, how many were actually positive?
 
-Recall = TP / (TP + FN)
+`Precision = TP / (TP + FP)`
 
-Where:
-- TP = True Positive
-- FP = False Positive
-- FN = False Negative
+Example: Model ne 100 orders ko Late predict kiya, lekin sirf 80 actually late the.
 
-**Important:** Accuracy can be misleading for imbalanced datasets.
+Precision = 80/100 = 0.8 = 80%.
+
+#### Recall
+
+Recall tells us: Out of all actual positive cases, how many were correctly identified?
+
+`Recall = TP / (TP + FN)`
+
+Example: Actually 100 orders late the, model ne 90 ko correctly late identify kiya.
+
+Recall = 90/100 = 90%.
+
+### Confusion Matrix Terms
+
+| Term | Meaning |
+|---|---|
+| TP — True Positive | Actual positive, predicted positive |
+| TN — True Negative | Actual negative, predicted negative |
+| FP — False Positive | Actual negative, predicted positive |
+| FN — False Negative | Actual positive, predicted negative |
+
+**Important:** Accuracy can be misleading for imbalanced datasets. For example, if 95% orders are on-time, a model predicting every order as on-time gets 95% accuracy but fails to identify late orders.
 
 ---
 
-# LECTURE 4 — A TOOLBOX OF MODELS: MEASURE, DON'T GUESS
+# LECTURE 4 — MACHINE LEARNING ALGORITHMS
 
 ## 1. Logistic Regression
 
-- A supervised classification algorithm.
-- Predicts the probability of a class.
-- Uses a sigmoid function to map output between 0 and 1.
-- A threshold (commonly 0.5) converts probability into a class label.
+**Definition:** Logistic Regression is a supervised learning algorithm primarily used for classification. It predicts the probability of a class using a sigmoid function.
 
-Example: Probability of an order being late = 0.8 → classify as Late.
+### Easy Explanation
 
-**Remember:** Despite its name, Logistic Regression is primarily used for classification.
+Model probability predict karta hai ki order Late hoga ya On-time.
+
+Example:
+
+- Predicted probability = 0.8
+- Threshold = 0.5
+- Since 0.8 > 0.5, prediction = Late.
+
+### Important Points
+
+1. Used for classification.
+2. Predicts class probabilities.
+3. Uses sigmoid function.
+4. Common classification threshold is 0.5.
+
+**Remember:** Despite its name, Logistic Regression is primarily used for classification, not regression.
 
 ## 2. K-Nearest Neighbors (KNN)
 
-- A supervised learning algorithm.
-- Finds the K nearest data points.
-- Classification uses majority voting among neighbours.
-- Regression uses the average of neighbouring values.
-- Stores training data and predicts using distance calculations.
+**Definition:** KNN is a supervised learning algorithm that predicts the output of a new data point using its K nearest neighbours.
 
-**Important:** KNN is sensitive to feature scaling.
+### Easy Explanation
+
+Socho tumhe ek unknown student ka result predict karna hai. Tum uske aas-paas ke similar students ko dekhoge.
+
+Agar majority students pass hain, toh classification mein new student ko Pass predict kar sakte ho.
+
+### Important Points
+
+1. Finds K nearest data points.
+2. Uses majority voting for classification.
+3. Uses average of neighbours for regression.
+4. Uses distance calculations.
+5. Sensitive to feature scaling.
+
+**Why scaling is important?**
+
+Agar distance km mein hai aur preparation time minutes mein, toh large numerical range wali feature distance calculation ko dominate kar sakti hai.
 
 ## 3. Support Vector Machine (SVM)
 
-- A supervised learning algorithm.
-- Finds a decision boundary that maximizes the margin between classes.
-- Support vectors are the data points closest to the decision boundary.
-- Kernels can help classify non-linear data.
+**Definition:** SVM is a supervised learning algorithm that finds a decision boundary which maximizes the margin between different classes.
+
+### Easy Explanation
+
+Suppose graph par Late aur On-time orders ke points hain.
+
+SVM unke beech ek boundary draw karta hai jo dono classes ke beech maximum possible margin maintain kare.
+
+### Important Points
+
+1. Finds a decision boundary.
+2. Maximizes the margin between classes.
+3. Support vectors are the closest data points to the decision boundary.
+4. Kernels help classify non-linear data.
+
+**Remember:** SVM = Maximum Margin Classifier.
 
 ## 4. Decision Tree
 
-- A tree-based supervised learning algorithm.
-- Root node represents the starting decision.
-- Internal nodes represent conditions.
-- Branches represent outcomes.
-- Leaf nodes represent final predictions.
+**Definition:** A Decision Tree is a supervised learning algorithm that makes predictions using a tree-like structure of conditions and decisions.
 
-**max_depth:** Controls the maximum depth of the tree and helps prevent overfitting.
+### Structure
+
+- Root Node: Starting decision.
+- Internal Nodes: Conditions or tests.
+- Branches: Outcomes of conditions.
+- Leaf Nodes: Final predictions.
+
+### Easy Example
+
+```text
+          Traffic High?
+          /          \
+        Yes           No
+        /              \
+   Rainy?            Predict
+    /   \            25 min
+  Yes   No
+   |     |
+  50    35
+  min   min
+```
+
+### What is max_depth?
+
+`max_depth` controls the maximum depth of a decision tree.
+
+It helps control model complexity and reduce overfitting.
 
 ## 5. Random Forest
 
-- An ensemble learning algorithm.
-- Combines multiple decision trees.
-- Classification uses majority voting.
-- Regression uses averaging.
-- Usually more robust than a single decision tree.
+**Definition:** Random Forest is an ensemble learning algorithm that combines multiple decision trees to improve prediction performance and robustness.
+
+### Easy Explanation
+
+Ek decision tree ki prediction galat ho sakti hai.
+
+Random Forest multiple trees ki predictions combine karta hai:
+
+- Classification: Majority voting.
+- Regression: Averaging.
+
+### Important Points
+
+1. Combines multiple decision trees.
+2. Uses ensemble learning.
+3. Classification uses majority voting.
+4. Regression uses averaging.
+5. Usually more robust than a single decision tree.
+
+### Decision Tree vs Random Forest
+
+| Decision Tree | Random Forest |
+|---|---|
+| Uses a single tree | Uses multiple trees |
+| Can easily overfit | Generally more robust |
+| Simple and easy to interpret | Less interpretable |
+| Makes prediction using one tree | Combines predictions from multiple trees |
 
 ## 6. Supervised vs Unsupervised Learning
 
-| Supervised Learning | Unsupervised Learning |
+### Supervised Learning
+
+Supervised learning uses labelled data, where input and correct output are available during training.
+
+Examples:
+
+- Regression.
+- Classification.
+
+### Unsupervised Learning
+
+Unsupervised learning uses unlabelled data to identify hidden patterns or groups.
+
+Example: Customer clustering.
+
+| Supervised | Unsupervised |
 |---|---|
 | Uses labelled data | Uses unlabelled data |
-| Learns from input-output examples | Finds hidden patterns |
+| Learns input-output relationships | Finds hidden patterns |
 | Regression and Classification | Clustering |
-| Example: Predict delivery time | Example: Group customers |
+| Example: Predict delivery time | Example: Group similar customers |
 
 ## 7. K-Means Clustering
 
-K-Means is an unsupervised learning algorithm that divides data into K clusters based on similarity.
+**Definition:** K-Means is an unsupervised learning algorithm that divides data into K clusters based on similarity.
 
-**Steps:**
+### Easy Explanation
+
+Suppose ek food delivery company ke paas customers ka data hai.
+
+Company customers ko spending aur order frequency ke basis par groups mein divide karna chahti hai.
+
+K-Means similar customers ko same cluster mein group kar sakta hai.
+
+### Steps of K-Means
 
 1. Choose the number of clusters K.
 2. Initialize K centroids.
-3. Assign each data point to the nearest centroid.
-4. Recalculate centroids using the mean of assigned points.
-5. Repeat until assignments or centroids stabilize.
+3. Assign every data point to its nearest centroid.
+4. Recalculate each centroid using the mean of its assigned points.
+5. Repeat assignment and centroid calculation until the clusters stabilize.
 
-**Important points:**
+### Important Points
+
 - K determines the number of clusters.
 - Feature scaling is important because K-Means uses distance.
-- It does not require labelled data.
-- It does not directly provide classification accuracy without ground-truth labels.
+- Does not require labelled data.
+- Does not directly provide classification accuracy without ground-truth labels.
 
-## 8. Model Comparison — Lecture Example
+## 8. Model Comparison Using MAE
 
-Delivery-time prediction MAE:
+Lecture example:
 
 | Model | MAE |
 |---|---:|
@@ -375,27 +687,55 @@ Delivery-time prediction MAE:
 | Decision Tree | 3.22 |
 | SVR | 3.70 |
 
-**Conclusion:** Linear Regression performed best on this particular generated dataset because it achieved the lowest MAE.
+### Conclusion
 
-Remember: Lower MAE = Better prediction performance.
+Linear Regression performed best on this particular generated dataset because it had the lowest MAE of 1.92.
+
+**Important:** Lower MAE indicates better performance for this regression comparison.
+
+**Exam trap:** Do not write that Linear Regression is always better than Random Forest. The best model depends on the dataset and evaluation results.
 
 ---
 
-# LECTURE 5 — THE SHOPKEEPER'S LEDGER: GIT FOR CODE
+# LECTURE 5 — GIT FOR CODE VERSIONING
 
 ## 1. What is Git?
 
-Git is a distributed version control system used to track changes in source code and collaborate with other developers.
+**Definition:** Git is a distributed version control system used to track changes in source code and collaborate with other developers.
 
-It maintains a history of project changes.
+### Easy Explanation
+
+Socho tum apne project mein daily changes kar rahe ho.
+
+Agar aaj ka change galat ho gaya, toh tumhe purane working version par wapas jaana ho sakta hai.
+
+Git project ke changes aur history track karta hai.
 
 ## 2. Three Main Areas in Git
 
-**Working Directory → Staging Area → Repository**
+**Flow:**
 
-1. Working Directory: Where files are created and modified.
-2. Staging Area: Contains changes selected for the next commit.
-3. Repository: Stores committed snapshots and project history.
+`Working Directory → Staging Area → Repository`
+
+### A. Working Directory
+
+The working directory is where project files are created and modified.
+
+Easy: Jahan tum actual coding karte ho.
+
+### B. Staging Area
+
+The staging area contains the changes selected for the next commit.
+
+Easy: Tum decide karte ho ki kaunse changes next save mein include honge.
+
+### C. Repository
+
+The repository stores committed snapshots and project history.
+
+Easy: Yahan committed changes ki history maintain hoti hai.
+
+**Remember:** Add = Stage; Commit = Save Snapshot.
 
 ## 3. Important Git Commands
 
@@ -413,6 +753,16 @@ It maintains a history of project changes.
 | `git switch -c feature` | Creates and switches to a branch |
 | `git merge branch` | Merges another branch |
 
+### Basic Git Workflow
+
+```bash
+git init
+git status
+git add app.py
+git commit -m "Add delivery prediction logic"
+git log --oneline
+```
+
 ## 4. Git vs GitHub
 
 | Git | GitHub |
@@ -421,13 +771,11 @@ It maintains a history of project changes.
 | Works locally | Hosts remote repositories |
 | Tracks changes and commits | Supports collaboration and code review |
 
-**origin:** Common default name for a remote repository.
+**Remember:** Git is the tool; GitHub is a platform that hosts Git repositories.
 
-## 5. Commit
+## 5. What is a Commit?
 
 A commit is a saved snapshot of the staged changes in a Git repository.
-
-Good commit messages should clearly explain the change.
 
 Example:
 
@@ -436,41 +784,64 @@ git add app.py
 git commit -m "Add delivery time prediction logic"
 ```
 
-Avoid vague messages such as `update`, `final`, or `changes`.
+### Good Commit Messages
+
+A good commit message clearly explains what change was made.
+
+Good: `Add delivery prediction logic`
+
+Bad: `update`, `final`, `changes`
 
 ## 6. Branching
 
-A branch is an independent line of development.
+**Definition:** A branch is an independent line of development in a Git repository.
 
-It allows developers to work on new features without disturbing the main codebase.
+### Easy Explanation
+
+Suppose main branch mein working project hai. Tumhe login feature add karna hai.
+
+Tum separate branch bana sakte ho, jahan login feature develop karoge without disturbing the main codebase.
 
 ```bash
 git switch -c feature-login
 ```
 
+**Benefits:**
+
+1. Independent development.
+2. Main code remains undisturbed.
+3. Multiple developers can work on different features.
+
 ## 7. Pull Request (PR)
 
-A Pull Request is a request to merge changes from one branch into another.
+**Definition:** A Pull Request is a request to merge changes from one branch into another branch.
 
-Benefits:
-- Code review.
-- Collaboration.
-- Discussion.
-- Finding bugs before merging.
+### Easy Explanation
+
+Feature branch par kaam complete karne ke baad developer PR create karta hai, jisse team changes review kar sake aur approve hone ke baad merge kar sake.
+
+**Benefits:**
+
+1. Code review.
+2. Collaboration.
+3. Discussion.
+4. Finding bugs before merging.
+
+**Important:** A Pull Request is a collaboration and review mechanism commonly provided by platforms like GitHub.
 
 ## 8. Merge Conflict
 
-A merge conflict occurs when Git cannot automatically combine changes, usually because conflicting edits were made to the same part of a file.
+**Definition:** A merge conflict occurs when Git cannot automatically combine changes from different branches.
 
-**Resolution steps:**
+### Easy Example
 
-1. Open the conflicting file.
-2. Identify conflicting sections.
-3. Select or combine the correct changes.
-4. Remove conflict markers.
-5. Stage and commit the resolved file.
+Developer A ne `app.py` ki same line change ki.
 
-Common markers:
+Developer B ne bhi usi line ko different value se change kiya.
+
+Git automatically decide nahi kar sakta ki kaunsa change correct hai. This creates a merge conflict.
+
+### Conflict Markers
 
 ```text
 <<<<<<< HEAD
@@ -480,20 +851,43 @@ Incoming branch changes
 >>>>>>> feature
 ```
 
+### Resolution Steps
+
+1. Open the conflicting file.
+2. Identify conflicting sections.
+3. Select or combine the correct changes.
+4. Remove conflict markers.
+5. Stage the resolved file.
+6. Commit the resolution.
+
+```bash
+git add app.py
+git commit -m "Resolve merge conflict"
+```
+
 ## 9. Git and Jupyter Notebooks
 
 Jupyter Notebook files (`.ipynb`) store:
-- Code cells.
-- Outputs.
-- Charts.
-- Execution counts.
-- Metadata.
 
-Best practice: Clear unnecessary notebook outputs before committing to keep files clean and reduce repository size.
+1. Code cells.
+2. Outputs.
+3. Charts.
+4. Execution counts.
+5. Metadata.
+
+### Best Practice
+
+Clear unnecessary notebook outputs before committing.
+
+**Why?**
+
+- Keeps files clean.
+- Reduces unnecessary file size.
+- Makes Git history easier to review.
 
 ## 10. .gitignore
 
-`.gitignore` specifies files and folders that Git should ignore.
+**Definition:** `.gitignore` specifies files and folders that Git should ignore.
 
 Example:
 
@@ -504,36 +898,53 @@ __pycache__/
 data/
 ```
 
-**Important:** `.gitignore` does not automatically untrack files that are already tracked by Git.
+### Why is it important?
+
+- Prevents unnecessary files from entering the repository.
+- Helps avoid committing secret files.
+- Keeps repository clean.
+
+**Important exam point:** `.gitignore` does not automatically untrack files that are already tracked by Git.
 
 ---
 
-# LECTURE 6 — THE CLOAKROOM RECEIPT: VERSIONING DATA WITH DVC
+# LECTURE 6 — DVC: DATA VERSION CONTROL
 
-## 1. Why Git Alone Fails for Large Datasets
+## 1. Why Does Git Alone Fail for Large Datasets?
 
-Git is designed mainly for source code and text changes, not large growing datasets.
+Git is mainly designed for source code and text changes, not for managing large and frequently changing datasets efficiently.
 
-Problems:
+### Problems
+
 1. Large datasets increase repository size.
 2. Every committed version remains in Git history.
 3. Cloning becomes slower.
-4. Data diffs are difficult to review.
+4. Data differences are difficult to review.
 5. Deleting a file does not remove its previous committed versions.
 
-**Example:** Five versions of a 400 MB dataset can make a repository very large even if the dataset is deleted later.
+### Example
+
+Suppose a dataset is 400 MB.
+
+If five versions are committed, repository history can become very large even if the latest dataset is small or deleted.
+
+**Conclusion:** Git is suitable for code versioning, but a dedicated data versioning tool is useful for large datasets.
 
 ## 2. What is DVC?
 
-DVC stands for **Data Version Control**.
+**Full Form:** Data Version Control.
 
-It manages large datasets separately from Git and helps maintain their versions.
+**Definition:** DVC is a version control tool used to manage large datasets and ML-related files separately from Git while maintaining their version history.
 
-**Cloakroom Analogy:**
+### Cloakroom Analogy
 
-- Git = Keeps the receipt.
-- DVC cache = Keeps the actual luggage/data.
-- `.dvc` file = Small receipt pointing to the exact dataset version.
+Socho tum airport par luggage deposit karte ho.
+
+- Git = Keeps the receipt in its history.
+- DVC cache/storage = Keeps the actual luggage/data.
+- `.dvc` file = Small receipt that identifies the exact dataset version.
+
+Git tracks the small receipt, while DVC manages the actual data.
 
 ## 3. Git vs DVC
 
@@ -544,54 +955,77 @@ It manages large datasets separately from Git and helps maintain their versions.
 | Tracks code history | Tracks dataset versions |
 | `git checkout` restores Git metadata | `dvc checkout` restores corresponding data |
 
-## 4. Important DVC Commands
+**Remember:** Git = Code; DVC = Data.
 
-### A. Initialize DVC
+## 4. DVC Initialization
+
+Command:
 
 ```bash
 dvc init
 ```
 
+### What does it do?
+
 Initializes DVC inside an existing Git repository.
 
 It creates configuration files such as:
+
 - `.dvc/`
 - `.dvcignore`
 
-These small text files can be committed to Git.
+These small configuration files can be committed to Git.
 
-### B. Track a Dataset
+**Important:** Run `dvc init` inside a Git repository.
+
+## 5. Tracking a Dataset Using DVC
+
+Command:
 
 ```bash
 dvc add data/delivery_times.csv
 ```
 
-It:
-1. Manages the actual dataset in DVC cache.
-2. Creates `data/delivery_times.csv.dvc`.
-3. Updates `.gitignore` to prevent the raw CSV from being committed directly to Git.
+### What happens?
 
-### C. Push and Pull
+1. DVC manages the actual dataset in its cache.
+2. Creates a small `.dvc` tracking file.
+3. Updates `.gitignore` so that the raw dataset is not committed directly to Git.
+
+Example:
+
+```text
+data/
+    delivery_times.csv
+    delivery_times.csv.dvc
+```
+
+The `.dvc` file acts as a receipt for the dataset version.
+
+## 6. DVC Push and Pull
+
+### dvc push
+
+Uploads DVC-managed data to configured remote storage.
 
 ```bash
 dvc push
+```
+
+### dvc pull
+
+Downloads DVC-managed data from configured remote storage.
+
+```bash
 dvc pull
 ```
 
-- `dvc push`: Uploads DVC-managed data to configured remote storage.
-- `dvc pull`: Downloads data from configured remote storage.
+**Remember:**
 
-### D. Restore Dataset
+- Push = Upload.
+- Pull = Download.
 
-```bash
-git checkout <commit-id>
-dvc checkout
-```
-
-- `git checkout`: Restores the old `.dvc` receipt.
-- `dvc checkout`: Restores the actual dataset matching that receipt.
-
-## 5. Understanding the .dvc Receipt
+## 7. Understanding the .dvc Receipt
 
 Example:
 
@@ -603,7 +1037,7 @@ outs:
   path: delivery_times.csv
 ```
 
-Important fields:
+### Meaning of Fields
 
 | Field | Meaning |
 |---|---|
@@ -612,13 +1046,21 @@ Important fields:
 | hash | Hash algorithm used |
 | path | Dataset file path |
 
-**MD5 Fingerprint:** A fingerprint generated from file contents. Even a small content change normally produces a different fingerprint.
+### What is MD5 Fingerprint?
 
-The small receipt represents the exact dataset version that should be restored.
+MD5 is a hash function that generates a fingerprint based on file contents.
 
-## 6. Creating a New Dataset Version
+Even a small content change normally produces a different fingerprint.
 
-After modifying the CSV:
+**Easy Explanation:** Dataset ka digital identity card samajh lo. DVC is fingerprint ki help se dataset version identify karta hai.
+
+## 8. Creating a New Dataset Version
+
+Suppose tumne CSV mein new rows add ki.
+
+Ab dataset ka fingerprint change ho sakta hai.
+
+Run:
 
 ```bash
 dvc add data/delivery_times.csv
@@ -628,133 +1070,207 @@ git add data/delivery_times.csv.dvc
 git commit -m "Update dataset version"
 ```
 
-The receipt changes because the dataset fingerprint and possibly its size have changed.
+### What happened?
 
-## 7. Switching Between Dataset Versions
+1. `dvc add` updates the DVC tracking file.
+2. Git stages the updated receipt.
+3. Git commit saves the new dataset-version reference in history.
 
-Lecture example:
+**Important:** Dataset modify karne ke baad dobara `dvc add` karna zaroori hai.
+
+## 9. Restoring an Old Dataset Version
+
+This is one of the most important DVC concepts.
+
+Suppose Git history has two commits:
 
 | Git Commit | Fingerprint | Rows |
 |---|---|---:|
 | `53547ab` | `ccd4653d...` | 600 |
 | `6187ffb` | `71a3d897...` | 650 |
 
-To restore 600 rows:
+Tumhe 600 rows wala old dataset restore karna hai.
+
+### Step 1: Restore Git Receipt
 
 ```bash
 git checkout 53547ab
-dvc checkout
 ```
 
-To restore 650 rows:
+This restores the old `.dvc` receipt from Git history.
+
+### Step 2: Restore Actual Dataset
 
 ```bash
-git checkout 6187ffb
 dvc checkout
 ```
 
-**Most important exam point:** Running only `git checkout` changes the receipt, not necessarily the actual dataset. Both commands are required.
+This restores the dataset corresponding to the receipt.
 
-## 8. Common DVC Mistakes
+### Complete Flow
 
-- Running `dvc add` but not committing the receipt.
-- Forcing raw CSV files into Git using `git add -f`.
-- Deleting `.dvc/cache`, which can remove locally available old data versions.
-- Running `dvc init` outside a Git repository.
-- Editing a CSV but forgetting to run `dvc add` again.
+```text
+Git checkout
+     |
+     v
+Old .dvc receipt restored
+     |
+     v
+DVC checkout
+     |
+     v
+Matching dataset restored
+```
+
+### Most Important Exam Point
+
+Running only `git checkout` changes the receipt, not necessarily the actual dataset.
+
+Both commands are required:
+
+- `git checkout` = Restores the dataset reference.
+- `dvc checkout` = Restores the actual dataset.
+
+## 10. Common DVC Mistakes
+
+| Mistake | Why is it wrong? |
+|---|---|
+| Running `dvc add` but not committing the receipt | Dataset version reference is not saved in Git history |
+| Forcing raw CSV into Git using `git add -f` | Defeats the purpose of DVC |
+| Deleting `.dvc/cache` | Can remove locally available old data versions |
+| Running `dvc init` outside Git repository | DVC initialization requires a Git repository |
+| Editing CSV but not running `dvc add` again | Receipt will not represent the latest dataset |
 
 ---
 
-# IMPORTANT DIFFERENCES — QUICK EXAM REVISION
+# IMPORTANT DIFFERENCES — FINAL REVISION
 
-| Comparison | Main Difference |
+## 1. Regression vs Classification
+
+| Regression | Classification |
 |---|---|
-| Regression vs Classification | Number vs Class |
-| Overfitting vs Data Leakage | Memorising training data vs Test information entering training |
-| MAE vs RMSE | Absolute error vs Squared-error penalty |
-| Supervised vs Unsupervised | Labelled vs Unlabelled data |
-| Git vs GitHub | Version control tool vs Hosting platform |
-| Git vs DVC | Code/history vs Large dataset management |
-| Data Drift vs Model Degradation | Change in input distribution vs Reduction in model performance |
-| Decision Tree vs Random Forest | One tree vs Multiple trees |
+| Predicts numbers | Predicts categories |
+| Continuous output | Discrete output |
+| Example: 35 minutes | Example: Late / On-time |
+
+## 2. Overfitting vs Data Leakage
+
+| Overfitting | Data Leakage |
+|---|---|
+| Memorises training data | Unfair information enters training |
+| Poor performance on unseen data | Can produce misleading evaluation |
+| Caused by excessive model complexity or learning noise | Caused by incorrect data handling |
+
+## 3. MAE vs RMSE
+
+| MAE | RMSE |
+|---|---|
+| Uses absolute errors | Uses squared errors |
+| Less sensitive to large errors | More sensitive to large errors |
+| Average absolute error | Root mean squared error |
+
+## 4. Data Drift vs Model Degradation
+
+| Data Drift | Model Degradation |
+|---|---|
+| Input distribution changes | Model performance decreases |
+| Input-data related | Prediction-quality related |
+| May or may not reduce accuracy | Indicates reduced performance |
+
+## 5. Supervised vs Unsupervised Learning
+
+| Supervised | Unsupervised |
+|---|---|
+| Labelled data | Unlabelled data |
+| Regression and classification | Clustering |
+| Learns input-output relationship | Finds hidden patterns |
+
+## 6. Decision Tree vs Random Forest
+
+| Decision Tree | Random Forest |
+|---|---|
+| Single tree | Multiple trees |
+| Can overfit easily | Generally more robust |
+| Easier to interpret | Less interpretable |
+
+## 7. Git vs GitHub
+
+| Git | GitHub |
+|---|---|
+| Version control tool | Code hosting platform |
+| Tracks changes locally | Hosts remote repositories |
+| Maintains commit history | Supports collaboration and code review |
+
+## 8. Git vs DVC
+
+| Git | DVC |
+|---|---|
+| Tracks code | Manages large datasets |
+| Tracks source history | Tracks data versions |
+| Stores code and small metadata | Manages data in cache/remote storage |
 
 ---
 
 # IMPORTANT FORMULAS
 
-**1. MAE**
+### 1. MAE
 
-MAE = (1/n) × Σ |yᵢ − ŷᵢ|
+`MAE = (1/n) × Σ |yᵢ - ŷᵢ|`
 
-**2. RMSE**
+### 2. RMSE
 
-RMSE = √[(1/n) × Σ(yᵢ − ŷᵢ)²]
+`RMSE = √[(1/n) × Σ(yᵢ - ŷᵢ)²]`
 
-**3. Accuracy**
+### 3. Accuracy
 
-Accuracy = (TP + TN) / (TP + TN + FP + FN)
+`Accuracy = (TP + TN) / (TP + TN + FP + FN)`
 
-**4. Precision**
+### 4. Precision
 
-Precision = TP / (TP + FP)
+`Precision = TP / (TP + FP)`
 
-**5. Recall**
+### 5. Recall
 
-Recall = TP / (TP + FN)
+`Recall = TP / (TP + FN)`
 
 **Remember:** Lower MAE and RMSE indicate better regression performance.
 
 ---
 
-# EXAM PRIORITY — MODULE 1
+# EXAM ANSWER-WRITING STRATEGY
 
-## Important 2-Mark Questions
+## For 2 Marks
 
-1. Define MLOps.
-2. What are the three promises of MLOps?
-3. Define Data Drift.
-4. Differentiate Regression and Classification.
-5. What is Overfitting?
-6. Define Data Leakage.
-7. What is a baseline model?
-8. What is MAE and RMSE?
-9. Define Logistic Regression.
-10. What is KNN?
-11. What is a Support Vector Machine?
-12. What is Random Forest?
-13. Differentiate Supervised and Unsupervised Learning.
-14. What is K-Means?
-15. Define Git and GitHub.
-16. What is a Git commit?
-17. What is a Pull Request?
-18. What is a Merge Conflict?
-19. What is DVC?
-20. What is an MD5 fingerprint?
+Write:
+1. Correct definition.
+2. One important feature or example.
 
-## Important 6-Mark Questions
+Example: What is DVC?
 
-1. Explain the ML lifecycle and the role of MLOps.
-2. Differentiate DevOps and MLOps.
-3. Explain train-test split, overfitting and data leakage.
-4. Explain MAE, RMSE and baseline evaluation.
-5. Explain Logistic Regression, KNN, SVM and Decision Tree.
-6. Explain K-Means clustering with its steps.
-7. Explain Git's Working Directory, Staging Area and Repository.
-8. Explain branching, Pull Requests and merge conflicts.
-9. Explain why Git is unsuitable for large datasets and how DVC solves the problem.
-10. Explain how DVC tracks and restores dataset versions.
+DVC stands for Data Version Control. It is used to manage and version large datasets separately from Git while maintaining dataset version references in Git.
 
-## Important 8-Mark Questions
+## For 6 Marks
 
-1. Explain the complete MLOps lifecycle with a suitable food-delivery prediction example.
-2. Explain the difference between regression and classification, train-test split, overfitting, data leakage and evaluation metrics.
-3. Explain different ML algorithms and compare their performance using MAE.
-4. Explain Git version control, branching, Pull Requests and merge conflict resolution.
-5. Explain DVC architecture, `dvc add`, MD5 fingerprint and dataset version restoration using `git checkout` and `dvc checkout`.
+Write:
+1. Definition.
+2. Explanation in 3–4 points.
+3. Suitable example.
+4. Diagram or comparison table wherever applicable.
+5. Short conclusion.
+
+## For 8 Marks
+
+Write:
+1. Introduction/definition.
+2. Detailed working or steps.
+3. Architecture/flow diagram.
+4. Suitable real-world example.
+5. Benefits and important limitations.
+6. Conclusion.
 
 ---
 
-# LAST-MINUTE MEMORY SHEET
+# FINAL MODULE 1 MEMORY SHEET
 
 | Topic | One-Line Recall |
 |---|---|
@@ -762,6 +1278,7 @@ Recall = TP / (TP + FN)
 | Repeatable | Reproduce the same result |
 | Reachable | Model available to users |
 | Watched | Monitor model performance |
+| ML Lifecycle | Collect → Features → Train → Evaluate → Deploy → Monitor |
 | Regression | Predict a number |
 | Classification | Predict a class |
 | Train-Test Split | Training and unseen testing data |
@@ -769,6 +1286,7 @@ Recall = TP / (TP + FN)
 | Data Leakage | Unfair information enters training |
 | MAE | Average absolute error |
 | RMSE | Penalises large errors more |
+| Baseline | Simple reference model |
 | Logistic Regression | Classification using probability |
 | KNN | Nearest neighbours vote/average |
 | SVM | Maximum-margin boundary |
@@ -777,18 +1295,30 @@ Recall = TP / (TP + FN)
 | K-Means | Unsupervised clustering |
 | Git | Tracks code history |
 | GitHub | Hosts remote repositories |
+| Working Directory | Modify files |
+| Staging Area | Select changes for commit |
+| Repository | Stores committed history |
 | Branch | Separate development line |
 | PR | Request to merge changes |
 | Merge Conflict | Conflicting changes need manual resolution |
 | .gitignore | Excludes selected files from Git |
 | DVC | Versions large datasets |
-| .dvc receipt | Pointer to dataset version |
+| .dvc Receipt | Reference to dataset version |
 | MD5 | Dataset fingerprint |
-| dvc add | Track dataset |
+| dvc add | Track/update dataset |
 | dvc push | Upload dataset to remote |
 | dvc pull | Download dataset from remote |
-| dvc checkout | Restore dataset version |
+| git checkout | Restore Git receipt |
+| dvc checkout | Restore actual dataset |
 
-**FINAL MODULE 1 TAKEAWAY:**
+---
 
-MLOps makes machine learning systems repeatable, reachable and monitored. We prepare and evaluate models using appropriate ML algorithms and metrics, manage source code using Git, and manage large dataset versions using DVC. This ensures that the same model can be reproduced using the exact code and data versions.
+# FINAL TAKEAWAY — MODULE 1
+
+MLOps makes machine learning systems **Repeatable, Reachable and Watched**.
+
+We build and evaluate ML models using appropriate algorithms and metrics. Git manages source-code history, while DVC manages large dataset versions.
+
+Together, these practices help reproduce ML experiments using the correct code and data versions and make machine learning applications reliable in production.
+
+**Module 1 complete: Lectures 1–6.**
