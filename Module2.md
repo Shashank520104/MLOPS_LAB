@@ -1,41 +1,68 @@
-# MLOps – MODULE 2 COMPLETE REVISION NOTES
-## Lectures 9, 10, 11, 12, 13 & 14
-### Exam-Oriented Hinglish Notes
+# SCSE3040 — MACHINE LEARNING OPERATIONS
+# MODULE 2: COMPLETE FINAL REVISION
+### Lectures 9–14 | Exam-Oriented Hinglish Notes
 
 ---
 
-# MODULE 2 – COMPLETE FLOW
+# MODULE 2 — COMPLETE STORY
 
-Sabse pehle poore Module 2 ki story samjho.
+Imagine karo humne Food Delivery Time Prediction ka ML model bana liya hai. Ab humein ise real users ke liye production mein use karna hai.
 
-Imagine karo humne Food Delivery Time Prediction ka ML model banaya hai. Ab is model ko real-world application mein use karna hai.
+Iske liye six steps honge:
 
-Iske liye:
-
-1. Lecture 9: Notebook ke code ko reusable Python package banayenge.
-2. Lecture 10: Settings ko config file mein rakhenge aur testing karenge.
-3. Lecture 11: Har model training experiment ka record MLflow mein rakhenge.
-4. Lecture 12: Best model ko Model Registry mein register karke champion banayenge.
-5. Lecture 13: Model ko HTTP address denge taaki other applications use kar sakein.
-6. Lecture 14: FastAPI se proper API banayenge with validation and documentation.
+| Lecture | Kya karenge? | Simple meaning |
+|---|---|---|
+| L9 | Notebook → Python Package | Code reusable banayenge |
+| L10 | Config + Testing | Settings separate aur code test |
+| L11 | MLflow Tracking | Har experiment ka record |
+| L12 | Model Registry | Best model ko version aur alias |
+| L13 | Model Serving | Model ko HTTP address |
+| L14 | FastAPI | Proper validated API |
 
 **Complete flow:**
 
-Notebook → Python Package → Config + Testing → MLflow Tracking → Model Registry → Model Serving → FastAPI → Client Applications
+```text
+Jupyter Notebook
+       |
+       v
+Python Package
+       |
+       v
+Config + Testing
+       |
+       v
+MLflow Experiment Tracking
+       |
+       v
+Model Registry
+       |
+       v
+Model Serving
+       |
+       v
+FastAPI
+       |
+       v
+Web / Android / Other Applications
+```
 
-Yaad rakhna: Code → Test → Track → Register → Serve → API.
+**Yaad rakhna:** Code → Test → Track → Register → Serve → API.
 
 ---
 
-# LECTURE 9 – OUT OF THE NOTEBOOK: CODE SOMEONE ELSE CAN RUN
+# LECTURE 9 — NOTEBOOK SE REUSABLE PYTHON PACKAGE
 
-## 1. Notebook ki problems
+## 1. Notebook ki Problems
 
-Notebook experimentation ke liye useful hai, lekin production mein kuch problems create karta hai.
+Jupyter Notebook experimentation ke liye useful hai, lekin production mein kuch problems create karta hai.
 
 ### A. Hidden State
 
-Notebook ka kernel variables aur execution history ko memory mein store karta hai.
+**Definition:** Hidden state refers to variables and execution history stored in the notebook kernel, which may cause different results when cells are executed in a different order.
+
+**Easy explanation:**
+
+Notebook mein cells hote hain. Un cells ko hum kisi bhi order mein execute kar sakte hain.
 
 Example:
 
@@ -49,71 +76,94 @@ Cell 2:
 y = x + 5
 ```
 
-Agar hum Cell 2 ko pehle run kar dein, toh purana kernel variable use ho sakta hai ya error aa sakta hai.
+Agar Cell 2 ko pehle run kar diya, toh `x` available nahi hoga aur error aa sakta hai.
 
-Problem:
+Kabhi-kabhi purana variable memory mein saved hota hai, jiske kaaran output confusing ho sakta hai.
+
+**Problems:**
 - Cells out of order execute ho sakte hain.
-- Output visible cells ke order se different ho sakta hai.
+- Output visible code order se different ho sakta hai.
 - Fresh machine par notebook fail ho sakta hai.
+- Same experiment reproduce karna difficult ho sakta hai.
 
-**Exam Definition:**
+**Exam mein likhna:**
 
-Hidden state refers to variables and execution history stored in the notebook kernel, which may cause different results when cells are executed in a different order.
+Hidden state is the information stored in a notebook kernel, such as variables and execution history. It can cause inconsistent results when cells are executed in a different order.
 
 ### B. Absolute Path Problem
 
 Example:
+
 ```python
-C:\Users\Shashank\Desktop\data.csv
+C:\Users\Student\Desktop\data.csv
 ```
 
-Ye path sirf ek particular computer par work karega.
+Ye path tumhare computer par exist karta hai, lekin doosre developer ke computer par zaroori nahi ki same location ho.
 
-Doosre developer ke computer par ye path exist nahi karega.
+Isliye code doosre system par fail ho sakta hai.
 
-Solution: Relative/configurable paths use karo.
+**Solution:** Relative ya configurable paths use karo.
 
-Example:
 ```python
 data/delivery_times.csv
 ```
+
+**Remember:**
+- Absolute path = Specific computer ki location.
+- Relative path = Project ke according location.
 
 ### C. Notebook vs Python Package
 
 | Notebook | Python Package |
 |---|---|
-| Experimentation | Reusable code |
-| Cells | Functions and modules |
+| Mainly experimentation | Reusable code |
+| Cells use karta hai | Functions and modules use karta hai |
 | Hidden state possible | Clear execution flow |
-| Testing difficult | Testing easy |
-| Sharing/reuse difficult | Importable by other programs |
+| Testing difficult | Testing easier |
+| Sharing and reuse difficult | Other programs can import it |
 
-Notebook = Experimentation  
-Package = Reusable production code
+**One-line trick:**
+
+Notebook = Experimentation.
+
+Python Package = Reusable production code.
 
 ---
 
 ## 2. Functions
 
-Function reusable code ka block hota hai jo particular task perform karta hai.
+**Definition:** A function is a reusable block of code designed to perform a specific task.
 
-Example:
+Easy example:
 
 ```python
 def calculate_average(values):
     return sum(values) / len(values)
 ```
 
+Ab jab bhi average calculate karna ho, same function reuse kar sakte hain.
+
 ### Function Contract
 
-Function contract define karta hai:
+Function contract batata hai ki function se hum kya expect karte hain.
 
-1. Input – Function ko kya milega?
-2. Output – Function kya return karega?
-3. Behaviour – Function kya kaam karega?
-4. Side Effects – Kya unwanted changes ho rahe hain?
+Ismein four things hoti hain:
 
-**Exam Definition:**
+1. **Input:** Function ko kya data milega?
+2. **Output:** Function kya return karega?
+3. **Behaviour:** Function kya kaam karega?
+4. **Side Effects:** Kya function unwanted external changes karta hai?
+
+Example:
+
+`calculate_average(values)`
+
+- Input: Numbers ki list.
+- Output: Average.
+- Behaviour: Numbers ka average calculate karna.
+- Side effect: Ideally koi unwanted change nahi.
+
+**Exam definition:**
 
 A function contract defines the expected inputs, outputs and behaviour of a function. It makes code predictable, reusable and easier to test.
 
@@ -122,67 +172,93 @@ A function contract defines the expected inputs, outputs and behaviour of a func
 - Clear input and output.
 - Single responsibility.
 - Avoid unnecessary global variables.
-- Prefer return over print.
+- Prefer `return` over `print`.
 - Easy to test.
 
-Remember: Function ka kaam result return karna hai, sirf print karna nahi.
+**Important confusion: Return vs Print**
+
+- `print()` sirf result screen par display karta hai.
+- `return` result ko function ke bahar available karata hai, jise doosra code reuse kar sakta hai.
+
+Example:
+
+```python
+def add(a, b):
+    return a + b
+```
+
+Is result ko hum kisi variable mein store kar sakte hain.
 
 ---
 
 ## 3. Classes
 
-Class data/state aur related methods ko ek unit mein combine karti hai.
+**Definition:** A class combines related data and methods into a single unit.
 
-Example: A trained ML model stores learned parameters and provides methods such as predict().
+Easy example:
+
+Ek trained ML model ke paas learned parameters hote hain aur `predict()` jaise methods hote hain.
+
+Class data aur usse related operations ko ek jagah organise kar sakti hai.
+
+### Function vs Class
 
 | Function | Class |
 |---|---|
 | Performs a specific task | Combines data and methods |
-| Input → Output | Maintains object state |
-| Simple reusable operation | Useful when state persists |
+| Takes input and returns output | Can maintain object state |
+| Useful for simple reusable operations | Useful when state persists across methods |
 
-Class tab use karo jab state ko multiple method calls ke beech maintain karna ho.
+**Important:** Har function ko class mein convert karna zaroori nahi hai.
 
-Har function ko class mein convert karna necessary nahi hai.
+Class tab useful hoti hai jab related data/state ko multiple method calls ke beech maintain karna ho.
 
 ---
 
 ## 4. Refactoring
 
-Refactoring means improving the internal structure of code without changing its external behaviour.
+**Definition:** Refactoring means improving the internal structure of code without changing its external behaviour.
 
-Simple example:
+### Easy Example
 
-Pehle notebook mein:
+Pehle notebook ke ek hi cell mein:
+
 - Data loading
-- Cleaning
-- Training
+- Data cleaning
+- Model training
 - Evaluation
 
-Sab ek hi cell mein tha.
+Sab kuch likha hua tha.
 
-Refactoring ke baad:
-- load_data()
-- clean_data()
-- train_model()
-- evaluate_model()
+Ab hum ise separate functions mein divide kar dete hain:
 
-Ab code clean aur reusable ho gaya.
+```python
+load_data()
+clean_data()
+train_model()
+evaluate_model()
+```
+
+Ab code clean, organised aur reusable ho gaya.
+
+Lekin final behaviour same rehna chahiye.
 
 ### Safe Refactoring Steps
 
 1. Original output/metric record karo.
 2. Ek cell ko function mein convert karo.
-3. Code execute karo.
+3. New code execute karo.
 4. Old aur new output compare karo.
 5. Git commit karo.
-6. Next function refactor karo.
+6. Next part refactor karo.
 
-Important: Refactoring ke baad behaviour same rehna chahiye.
+**Exam trap:** Refactoring changes code structure, not intended external behaviour.
 
 ---
 
 ## 5. Python Project Structure
+
+Example:
 
 ```text
 delivery-time/
@@ -199,19 +275,19 @@ delivery-time/
 |-- pyproject.toml
 ```
 
-### Each File ka Purpose
+### Files ka purpose
 
-| File/Folder | Purpose |
+| File / Folder | Purpose |
 |---|---|
-| src/ | Source code |
-| delivery/ | Python package |
-| __init__.py | Package identification |
-| data.py | Data loading and cleaning |
-| model.py | Model training and prediction |
-| tests/ | Automated tests |
-| data/ | Dataset storage |
-| requirements.txt | Dependencies |
-| pyproject.toml | Project/build configuration |
+| `src/` | Source code |
+| `delivery/` | Python package |
+| `__init__.py` | Package identification/initialization |
+| `data.py` | Data loading and cleaning |
+| `model.py` | Model training and prediction |
+| `tests/` | Automated tests |
+| `data/` | Dataset storage |
+| `requirements.txt` | Required dependencies |
+| `pyproject.toml` | Project and build configuration |
 
 ### Editable Installation
 
@@ -222,44 +298,61 @@ pip install -e .
 ```
 
 Meaning:
-- `pip install` installs the package.
-- `-e` means editable installation.
-- Source code changes can be reflected during development without repeatedly reinstalling the package.
 
-Avoid hacks like:
+- `pip install` = Package install karta hai.
+- `-e` = Editable installation.
+- `.` = Current directory ka project.
+
+**Easy explanation:**
+
+Editable installation mein development ke time source code edit karne par changes ko reflect karne ke liye baar-baar package reinstall karne ki zaroorat nahi padti.
+
+### Why not use sys.path.append()?
+
 ```python
 sys.path.append("..")
 ```
 
-Proper package structure use karo.
+Aise path hacks se imports ko manually manage karna padta hai.
 
-### Lecture 9 – Exam Answer
+Proper Python package structure use karna cleaner aur more maintainable approach hai.
+
+### Lecture 9 — Exam-Ready Answer
 
 **Question: Why should we convert a notebook into a Python package?**
 
 A notebook may contain hidden state, cells executed out of order and machine-specific paths. These issues reduce reproducibility. Converting notebook code into functions and modules improves reusability, maintainability and testing. A Python package also allows other developers to install and import the code easily.
 
-### Lecture 9 Quick Revision
+### Lecture 9 Quick Recall
 
 - Notebook = Experimentation.
 - Hidden state = Kernel memory and execution history.
 - Function = Reusable task.
+- Function contract = Input, output, behaviour.
 - Class = Data + Methods.
-- Refactoring = Internal structure change, behaviour same.
+- Refactoring = Structure changes, behaviour same.
 - `pip install -e .` = Editable installation.
 - `src/` = Source code directory.
 
 ---
 
-# LECTURE 10 – SETTINGS AND PROOF: CONFIGS AND TESTS
+# LECTURE 10 — CONFIGURATION FILES AND TESTING
 
-Lecture 10 ka main idea:
+Lecture 10 ka central idea:
 
 **Settings ko code se separate rakho aur tests se verify karo ki code correctly work kar raha hai.**
 
 ## 1. Configuration File
 
-Configuration file stores values that may change frequently without modifying source code.
+**Definition:** A configuration file stores changeable settings separately from source code.
+
+Easy example:
+
+Tum Random Forest ko train kar rahe ho. Kabhi 50 trees use karne hain, kabhi 150.
+
+Agar har baar Python code edit karna pade, toh unnecessary changes honge.
+
+Instead, settings ek separate file mein rakho.
 
 Example: `params.yaml`
 
@@ -274,13 +367,29 @@ model:
   max_depth: 8
 ```
 
+### YAML kya hai?
+
+YAML is a human-readable data serialization format commonly used for configuration files.
+
+Easy: YAML ek simple format hai jisme hum settings ko readable way mein store kar sakte hain.
+
 ### YAML Rules
 
-1. Indentation defines hierarchy.
-2. Usually two spaces use hote hain.
+1. Indentation hierarchy define karti hai.
+2. Usually two spaces use karte hain.
 3. Tabs avoid karo.
 4. `#` comments ke liye use hota hai.
 5. Key-value format use hota hai.
+
+Example:
+
+```yaml
+model:
+  n_estimators: 150
+  max_depth: 8
+```
+
+Yahan `n_estimators` aur `max_depth`, `model` ke andar hain.
 
 ### YAML Load Karna
 
@@ -291,8 +400,6 @@ with open("params.yaml") as file:
     params = yaml.safe_load(file)
 ```
 
-Important: `yaml.safe_load()` use karte hain because it safely parses YAML data.
-
 Values access:
 
 ```python
@@ -300,42 +407,52 @@ test_size = params["data"]["test_size"]
 depth = params["model"]["max_depth"]
 ```
 
+### What is yaml.safe_load()?
+
+It safely parses YAML data and converts it into Python objects such as dictionaries and lists.
+
+**Remember:** `safe_load()` = YAML file ko safely Python data mein convert karna.
+
 ### Config File Mein Kya Store Karte Hain?
 
 - Dataset path.
 - Test size.
 - Random state.
 - Model hyperparameters.
-- Thresholds.
+- Quality thresholds.
 
 ### Kya Store Nahi Karna?
 
 - Passwords.
 - API keys.
 - Database credentials.
-- Other sensitive secrets.
+- Sensitive secrets.
 
-Secrets environment variables ya secret manager mein rakho.
+Secrets ko environment variables ya secret managers mein rakhna chahiye.
 
 ### Why Configuration Files?
 
-Without configuration, values code mein hardcoded hoti hain. Har experiment ke liye source code edit karna padta hai.
+Without configuration files, settings source code mein hardcoded hoti hain. Har experiment ke liye code modify karna pad sakta hai.
 
-Configuration files allow us to modify settings without changing source code.
+Configuration files allow us to change settings without modifying source code.
+
+**Exam answer:**
+
+Configuration files separate frequently changing settings from source code. They improve flexibility, maintainability and reproducibility because parameters can be modified without editing the main program.
 
 ---
 
 ## 2. Testing with pytest
 
-Testing verifies whether code behaves as expected.
+**Definition:** Software testing is the process of checking whether a program behaves as expected.
 
-Python mein pytest commonly use hota hai.
+Python mein `pytest` commonly used testing framework hai.
 
 ### pytest Naming Rules
 
-- File name: `test_*.py`
-- Function name: `test_*`
-- Use `assert` to check expected results.
+- Test file name: `test_*.py`
+- Test function name: `test_*`
+- `assert` expected result check karne ke liye.
 
 Example:
 
@@ -351,22 +468,45 @@ python -m pytest -q
 ```
 
 Output:
+
 - `.` = Test passed.
 - `F` = Test failed.
 
 ### Print vs Assert
 
-Print sirf output display karta hai.
+| Print | Assert |
+|---|---|
+| Displays output | Checks expected condition |
+| Does not automatically fail when result is wrong | Test fails if condition is false |
+| Mainly for displaying/debugging | Used for testing |
 
-Assert actual result ko expected result ke saath compare karta hai.
+Example:
 
-Therefore, print is not a replacement for testing.
+```python
+print(2 + 3)
+```
+
+Ye sirf 5 display karega.
+
+```python
+assert 2 + 3 == 5
+```
+
+Ye verify karega ki result actually 5 hai.
+
+**Remember:** Print is not a replacement for testing.
 
 ---
 
 ## 3. Parametrized Testing
 
-Parametrized testing allows one test function to run with multiple input values.
+**Definition:** Parametrized testing allows a single test function to run with multiple sets of input values.
+
+### Easy Explanation
+
+Suppose addition function ko 3 different inputs ke saath test karna hai.
+
+Har input ke liye separate function banane ke bajaye ek hi function ko multiple inputs de sakte hain.
 
 Example:
 
@@ -385,18 +525,22 @@ def test_add(a, b, expected):
     assert a + b == expected
 ```
 
-Benefit:
-- Multiple test cases.
-- Less duplicate code.
-- Better test coverage.
+### Benefits
 
-Remember: One function, multiple input combinations.
+1. Multiple test cases.
+2. Less duplicate code.
+3. Better test coverage.
+4. Easier maintenance.
+
+**Remember:** One test function, multiple input combinations.
 
 ---
 
 ## 4. Exception Testing
 
-Agar invalid input par error expected hai:
+Kabhi function se expected hota hai ki invalid input par error raise ho.
+
+Example:
 
 ```python
 import pytest
@@ -406,21 +550,33 @@ def test_invalid_input():
         validate_distance(-5)
 ```
 
-`pytest.raises()` checks whether the expected exception occurs.
+### What is pytest.raises()?
 
-Use this only when the actual function is designed to raise that exception.
+It checks whether the expected exception occurs during execution.
+
+Easy example:
+
+Agar distance negative hai, toh validation function `ValueError` raise kar sakta hai.
+
+Test check karega ki error actually raise hua ya nahi.
+
+**Important:** `pytest.raises()` tabhi use karo jab function se woh exception expected ho.
 
 ---
 
 ## 5. Testing ML Models
 
-ML model testing mein exact prediction ko hardcode karna reliable approach nahi hota.
+Normal software testing mein exact output check karna common hai.
 
-Model versions, libraries aur data changes ki wajah se exact predictions change ho sakti hain.
+Lekin ML model mein exact prediction hardcode karna hamesha reliable nahi hota.
 
-Instead, stable properties test karo.
+Kyun?
 
-### What Should We Test?
+Model version, training data aur library changes ki wajah se exact prediction change ho sakti hai.
+
+Isliye ML testing mein stable properties test karna better hai.
+
+### What should we test?
 
 1. Input data is valid.
 2. Number of predictions is correct.
@@ -439,25 +595,34 @@ assert (predictions >= 0).all()
 assert mae < 5.0
 ```
 
-Here `5.0` is an illustrative threshold; actual threshold project requirement par depend karega.
+Here `5.0` is only an illustrative threshold. Actual threshold project requirement par depend karega.
 
 ### ML Testing Best Practices
 
 - Test on held-out test data.
 - Avoid training data for final quality checks.
 - Keep tests fast.
-- Avoid full expensive model training inside every test.
+- Avoid expensive full model training inside every test.
 - Prefer stable properties over exact predictions.
 
-### Lecture 10 – Exam Answer
+### Why not test only on training data?
+
+Training data wohi data hai jisse model ne already learn kiya hai.
+
+Us par achha perform karna enough proof nahi hai.
+
+Held-out test data par evaluation model ki unseen data performance check karta hai.
+
+### Lecture 10 — Exam-Ready Answer
 
 **Question: Why are configuration files and automated tests important in ML projects?**
 
 Configuration files separate frequently changing settings from source code, making experiments easier to reproduce and modify. Automated tests verify expected behaviour and detect errors early. In ML projects, tests should validate input data, output shape, prediction ranges and model quality thresholds.
 
-### Lecture 10 Quick Revision
+### Lecture 10 Quick Recall
 
-- YAML = Configuration file.
+- YAML = Configuration format.
+- Indentation = Hierarchy.
 - `safe_load()` = Safe YAML parsing.
 - pytest = Testing framework.
 - `assert` = Expected result check.
@@ -467,60 +632,101 @@ Configuration files separate frequently changing settings from source code, maki
 
 ---
 
-# LECTURE 11 – MLFLOW: NEVER LOSE AN EXPERIMENT AGAIN
+# LECTURE 11 — MLFLOW: EXPERIMENT TRACKING
 
-## 1. Experiment Tracking
+Ye lecture important hai. Isko dhang se samjho.
 
-ML training mein multiple experiments perform hote hain.
+## 1. Why do we need Experiment Tracking?
 
-Example:
+Suppose tumne 3 Random Forest models train kiye:
+
 - Model 1: 50 trees.
 - Model 2: 150 trees.
 - Model 3: 300 trees.
 
-Agar sirf model files save kar dein, toh baad mein confusion hoga:
-- Which settings were used?
-- Which model had the best score?
-- Which dataset was used?
-- Which model file belongs to which experiment?
+Ab kuch questions hain:
 
-Solution = Experiment Tracking.
+- Kaunsa model best tha?
+- Kaunse parameters use kiye the?
+- Kis model ki MAE kitni thi?
+- Kaunsa dataset use hua tha?
+- Kaunsi model file kis experiment ki hai?
 
-**Exam Definition:**
+Agar tumne sirf model files save ki hain, toh in questions ka answer find karna difficult ho sakta hai.
+
+**Solution = Experiment Tracking.**
+
+### Definition
 
 Experiment tracking is the process of recording parameters, metrics, artifacts and trained models for every machine learning training run.
 
-### Important Terms
-
-- Run = One training attempt.
-- Experiment = Collection of related runs.
+Easy: Har experiment ka scorecard maintain karna.
 
 ---
 
-## 2. Four Things Stored in MLflow
+## 2. Run vs Experiment
 
-Remember: P-M-A-M.
+| Run | Experiment |
+|---|---|
+| One training attempt | Collection of related runs |
+| Stores details of one attempt | Organises multiple attempts |
+| Example: RF with 50 trees | Example: Delivery-time prediction experiments |
+
+Easy analogy:
+
+- Run = Ek match ka scorecard.
+- Experiment = Puri tournament ki scorebook.
+
+---
+
+## 3. Four Things Stored in MLflow
+
+Remember: **P-M-A-M**
 
 | Component | Meaning | Example |
 |---|---|---|
-| Parameters | Input settings | max_depth=8 |
-| Metrics | Performance score | MAE=2.4 |
+| Parameters | Input settings | `max_depth=8` |
+| Metrics | Performance scores | `MAE=2.4` |
 | Artifacts | Supporting files | Plots, YAML, reports |
-| Model | Trained model | Random Forest |
+| Model | Trained ML model | Random Forest model |
 
 Easy way:
 
-Parameters = Humne kya set kiya?
+- Parameters = Humne kya set kiya?
+- Metrics = Model ne kaisa perform kiya?
+- Artifacts = Supporting files kya hain?
+- Model = Trained model itself.
 
-Metrics = Model ne kaisa perform kiya?
+### Important MLflow Functions
 
-Artifacts = Supporting files kya hain?
+| Function | Purpose |
+|---|---|
+| `mlflow.log_param()` | Stores parameters |
+| `mlflow.log_metric()` | Stores performance metrics |
+| `mlflow.log_artifact()` | Stores supporting files |
+| `mlflow.sklearn.log_model()` | Stores trained model |
 
-Model = Trained model itself.
+### Most Important Confusion
+
+MAE is a metric, not a parameter.
+
+Wrong:
+
+```python
+mlflow.log_param("mae", 2.4)
+```
+
+Correct:
+
+```python
+mlflow.log_metric("mae", 2.4)
+```
+
+Why? MAE model ka performance score hai, training setting nahi.
 
 ---
 
-## 3. MLflow Code
+## 4. MLflow Code
 
 ```python
 import mlflow
@@ -547,69 +753,80 @@ with mlflow.start_run(run_name="rf-n150-d8"):
     mlflow.log_artifact("params.yaml")
 ```
 
-### Code Explanation
+### Code ka Simple Flow
 
-1. `set_tracking_uri()` – Tracking data location set karta hai.
-2. `set_experiment()` – Experiment select/create karta hai.
-3. `start_run()` – New run start karta hai.
-4. `log_param()` – Parameters store karta hai.
-5. Model train hota hai.
-6. `log_metric()` – Performance score store karta hai.
-7. `log_model()` – Trained model store karta hai.
-8. `log_artifact()` – Supporting files store karta hai.
+1. `set_tracking_uri()` — MLflow tracking data ki location set karta hai.
+2. `set_experiment()` — Experiment select ya create karta hai.
+3. `start_run()` — New training run start karta hai.
+4. `log_param()` — Settings store karta hai.
+5. `model.fit()` — Model train hota hai.
+6. `log_metric()` — Performance score store hota hai.
+7. `log_model()` — Trained model store hota hai.
+8. `log_artifact()` — Supporting file store hoti hai.
 
-`with` block finish hone par run automatically close ho jata hai.
-
-### Important Exam Trap
-
-Wrong:
-```python
-mlflow.log_param("mae", 2.4)
-```
-
-Correct:
-```python
-mlflow.log_metric("mae", 2.4)
-```
-
-Reason: MAE performance score hai, parameter nahi.
+`with` block complete hone par run automatically close ho jata hai.
 
 ---
 
-## 4. MLflow Run Comparison
+## 5. MLflow Run Comparison
 
 Lecture example:
 
 | Run | Parameters | MAE |
-|---|---|---|
+|---|---|---:|
 | rf-n50-d4 | 50 trees, depth 4 | 3.529 |
 | rf-n150-d8 | 150 trees, depth 8 | 2.427 |
 | rf-n300-d12 | 300 trees, depth 12 | 2.379 |
 
-Important:
-- Lower MAE = Better.
-- Higher trees/depth can increase complexity.
-- Best model decision should consider accuracy, complexity and resources.
+### Which model is best?
 
-Here:
-- 300/depth12 has the lowest MAE.
-- 150/depth8 is simpler and only 0.048 minute worse.
+Lower MAE = Better.
 
-A small score improvement may not justify a much more complex model.
+So, lowest MAE is 2.379, which belongs to `rf-n300-d12`.
 
-### Fair Comparison
+But wait!
 
-All runs should use the same dataset and same train/test split.
+150 trees model ki MAE 2.427 hai, aur 300 trees model ki MAE 2.379 hai.
 
-Otherwise MAE comparison may not be fair.
+Difference:
 
-If two parameters change simultaneously, we cannot confidently identify which parameter caused the improvement.
+`2.427 - 2.379 = 0.048`
+
+Matlab 300 trees model ka improvement sirf 0.048 minute hai.
+
+Lekin uski complexity zyada hai.
+
+Isliye model choose karte time sirf MAE nahi, balki ye bhi dekhna chahiye:
+
+- Model complexity.
+- Prediction speed.
+- Resource consumption.
+- Quality requirements.
+- Team approval.
+- Improvement meaningful hai ya nahi.
+
+**Important:** Lowest MAE wala model automatically best production choice ho, zaroori nahi.
+
+### Fair Model Comparison
+
+All experiments should use:
+
+- Same dataset.
+- Same train-test split.
+- Same evaluation metric.
+
+Agar har model ko different test data par evaluate karoge, toh comparison fair nahi hoga.
+
+Agar ek experiment mein two parameters simultaneously change kar diye, toh improvement kis parameter ki wajah se aaya, confidently identify karna difficult hoga.
 
 ---
 
-## 5. MLflow UI
+## 6. MLflow UI
 
-MLflow UI provides:
+MLflow UI ek visual dashboard hai jahan experiments ko inspect aur compare kar sakte hain.
+
+It provides:
+
 - Run comparison.
 - Parameter comparison.
 - Metric comparison.
@@ -617,13 +834,17 @@ MLflow UI provides:
 - Model details.
 - Parallel coordinates visualization.
 
-One row = One run.
+**Important:** MLflow UI mein one row generally represents one run.
 
 ---
 
-## 6. Tracking URI vs Backend Store URI
+## 7. Tracking URI vs Backend Store URI
 
-Tracking URI tells training code where MLflow tracking data is stored.
+Ye dono confusing lagte hain, simple way mein samjho.
+
+### Tracking URI
+
+Training code ko batata hai ki MLflow tracking data kahan store/access karna hai.
 
 Example:
 
@@ -631,73 +852,88 @@ Example:
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
 ```
 
-Start MLflow server:
+### Backend Store URI
+
+MLflow server ko batata hai ki tracking information kis database/location mein read aur write karni hai.
+
+Example:
 
 ```bash
 mlflow server --backend-store-uri sqlite:///mlflow.db --port 5000
 ```
 
-Open browser:
+### Dono ka relation
 
-```text
-http://127.0.0.1:5000
-```
+Training code aur MLflow server ko same tracking database use karna chahiye.
 
-Backend store URI tells the MLflow server where to read/write tracking data.
-
-Important: Training code and MLflow server should point to the same database.
-
-If they point to different databases, UI may show empty or different runs.
+Agar dono different databases point kar rahe hain, toh UI mein empty ya different runs dikh sakte hain.
 
 ### Important Ports
 
-- 5000 = MLflow tracking UI/server.
-- 5001 = MLflow model serving.
-- 8000 = FastAPI application in Lecture 14.
+| Port | Purpose |
+|---|---|
+| 5000 | MLflow tracking UI/server |
+| 5001 | MLflow model serving |
+| 8000 | FastAPI application |
 
-### Localhost
+### Localhost vs 0.0.0.0
 
-127.0.0.1 means the local machine only.
+| 127.0.0.1 | 0.0.0.0 |
+|---|---|
+| Loopback address | Listen on all network interfaces |
+| Accessible through same machine | Other machines may access through host IP |
+| Local testing | Network-accessible server binding |
 
-0.0.0.0 means listen on all network interfaces. Firewall and network permissions must also allow access.
+Important: `0.0.0.0` par bind karne se server network interfaces par listen karta hai. Actual external access ke liye firewall aur network permissions bhi required hain.
 
-### Lecture 11 – Exam Answer
+### Lecture 11 — Exam-Ready Answer
 
 **Question: Why do we use MLflow?**
 
 MLflow provides systematic experiment tracking by recording parameters, metrics, artifacts and trained models for every run. It improves reproducibility, enables comparison between experiments and helps identify the model configuration responsible for a particular result.
 
-### Lecture 11 Quick Revision
+### Lecture 11 Quick Recall
 
 - Run = One training attempt.
 - Experiment = Collection of runs.
 - Parameters = Settings.
-- Metrics = Performance.
-- Artifacts = Files.
+- Metrics = Performance scores.
+- Artifacts = Supporting files.
 - Model = Trained object.
 - `log_param()` = Settings.
 - `log_metric()` = Scores.
 - `log_artifact()` = Files.
-- Tracking URI = Data location.
+- Tracking URI = Tracking data location.
+- 5000 = Tracking server.
 
 ---
 
-# LECTURE 12 – THE REGISTRY DECIDES WHAT SHIPS
+# LECTURE 12 — MODEL REGISTRY: WHICH MODEL SHOULD SHIP?
+
+Lecture 11 mein humne experiments ka record maintain kiya.
+
+Ab question hai: **Jo model best perform kar raha hai, usko officially identify kaise karenge?**
+
+Solution = Model Registry.
 
 ## 1. What is Model Registry?
 
-Lecture 11 mein MLflow runs ka record maintain karta tha.
+**Definition:** A Model Registry is a central system used to manage registered machine learning models, their versions and their lifecycle.
 
-Lecture 12 mein Model Registry best model ko official name and version provide karti hai.
+Easy explanation:
 
-Analogy:
+MLflow Tracking experiments ka record rakhta hai.
+
+Model Registry trained models ko official name aur version provide karti hai, jisse unhe organise aur identify karna easy hota hai.
+
+### Simple Analogy
 
 - Run = Scorecard.
 - Registered Model = Official team/player name.
 - Version = Numbered release.
 - Alias = Movable label.
 
-### Difference
+### Important Terms
 
 | Term | Meaning |
 |---|---|
@@ -706,13 +942,14 @@ Analogy:
 | Version | Specific numbered model release |
 | Alias | Movable reference to a model version |
 
-Example registered model name:
+Example:
 
-```text
-delivery-time-model
-```
+Registered Model:
+
+`delivery-time-model`
 
 Versions:
+
 - Version 1
 - Version 2
 - Version 3
@@ -730,30 +967,32 @@ mlflow.register_model(
 )
 ```
 
-Explanation:
+### Is code ka meaning
 
-- `runs:/` identifies the source model logged in a run.
-- `run_id` identifies the training run.
-- `model` is the logged model artifact path.
-- `delivery-time-model` is the registered model name.
+- `runs:/` = Source model ek MLflow run mein stored hai.
+- `run_id` = Specific training run ki identity.
+- `model` = Logged model artifact ka path.
+- `delivery-time-model` = Registered model ka official name.
 
-First registration generally creates Version 1.
+First registration generally Version 1 create karti hai.
 
-Next registration under the same name creates Version 2, then Version 3, and so on.
+Same registered model name ke under next registration Version 2, phir Version 3 create kar sakti hai.
 
-Important: Version number is a registry identifier. Actual model artifact remains linked to its source storage/run.
+**Important:** Version number registry mein model release ki identity hai. Actual model artifact apni storage location/run se linked rehta hai.
 
 ---
 
 ## 3. Registry is NOT Backup
 
-Registry model ko organize aur identify karti hai.
+Ye important conceptual question ho sakta hai.
 
-It does not replace actual model artifact storage or backup.
+Registry model ko organise aur identify karti hai.
 
-If source run/artifact is deleted or unavailable, loading the registered version may fail.
+Lekin registry actual model artifact storage ya backup ka replacement nahi hai.
 
-Remember:
+Agar source run/artifact delete ho gaya ya unavailable ho gaya, toh registered model load karna fail ho sakta hai.
+
+**Remember:**
 
 Registry = Model identity + Version management.
 
@@ -766,34 +1005,66 @@ Registry ≠ Model backup.
 Lecture results:
 
 | Run | MAE |
-|---|---|
+|---|---:|
 | rf-n50-d4 | 3.529 |
 | rf-n150-d8 | 2.426 |
 | rf-n300-d12 | 2.377 |
 
-Lower MAE is better.
+Lowest MAE `rf-n300-d12` ki hai.
 
-However, model selection also considers:
-- Quality gate.
-- Complexity.
-- Prediction speed.
-- Resource consumption.
-- Team approval.
-- Whether improvement is meaningful.
+Lekin model select karne ke liye ye bhi consider karte hain:
+
+1. Quality gate pass hua ya nahi.
+2. Model complexity.
+3. Prediction speed.
+4. Resource consumption.
+5. Team approval.
+6. Improvement meaningful hai ya nahi.
+
+**Exam point:** Model selection should consider both predictive performance and operational requirements.
 
 ---
 
-## 5. Staging/Production vs Aliases
+## 5. Champion and Challenger
 
-Older MLflow workflows used model stages:
+Ye concept easy hai.
+
+Suppose:
+
+- Version 1 abhi production mein use ho raha hai.
+- Version 2 ek new candidate hai, jise evaluate karna hai.
+
+Then:
+
+### Champion
+
+Champion is the currently selected model for serving.
+
+Easy: Jo model abhi officially selected hai.
+
+### Challenger
+
+Challenger is a candidate model that is being evaluated against the current champion.
+
+Easy: Jo new model champion ko replace karne ke liye test ho raha hai.
+
+| Champion | Challenger |
+|---|---|
+| Currently selected model | Candidate model |
+| Used for serving | Under evaluation |
+| Approved choice | Possible replacement |
+
+---
+
+## 6. Staging/Production vs Aliases
+
+Older MLflow workflows used stages:
 
 - Staging.
 - Production.
 - Archived.
 
-In MLflow 3, classic stages are deprecated.
-
-Modern workflows use aliases and tags.
+Modern MLflow workflows use aliases and tags instead of the old stage-based approach.
 
 Examples:
 
@@ -810,7 +1081,7 @@ client.set_registered_model_alias(
 )
 ```
 
-Meaning: Version 2 ko champion label assign kar diya.
+Meaning: Version 2 ko `champion` alias assign kar diya.
 
 ### Load Champion Model
 
@@ -820,7 +1091,7 @@ model = mlflow.pyfunc.load_model(
 )
 ```
 
-Now:
+Ab model use kar sakte hain:
 
 ```python
 model.predict(order)
@@ -828,17 +1099,19 @@ model.predict(order)
 
 ---
 
-## 6. Why Aliases Are Important?
+## 7. Why are Aliases Important?
 
-Suppose serving code directly loads:
+Ye lecture ka most important concept hai.
+
+Suppose serving code directly Version 2 load kar raha hai:
 
 ```text
 models:/delivery-time-model/2
 ```
 
-Now Version 3 is approved.
+Ab Version 3 approve ho gaya.
 
-If serving code uses fixed version 2, we need to change application code.
+Agar code fixed Version 2 use karta hai, toh Version 3 use karne ke liye application code change karna padega.
 
 Instead, use:
 
@@ -846,41 +1119,64 @@ Instead, use:
 models:/delivery-time-model@champion
 ```
 
-Now we only move the champion alias from Version 2 to Version 3.
+Ab hum sirf alias ko Version 3 par move kar denge.
 
-Serving code remains unchanged.
+Serving code same rahega.
+
+### Easy Analogy
+
+Socho tumne kisi contact ka number save kiya hai.
+
+Agar actual number change ho gaya, toh har jagah number update karna padega.
+
+Lekin agar tum ek stable contact name use kar rahe ho, toh sirf us contact ke number ko update karna enough hai.
+
+Similarly:
 
 **Alias = Movable pointer to a model version.**
 
 ### Promotion Requirements
 
-Before promoting a model to champion:
+New model ko champion banane se pehle:
 
 1. Same test dataset par evaluation.
 2. Quality gate pass.
-3. Improvement meaningful ho.
-4. Team review/approval.
-5. Operational requirements satisfy hon.
+3. Improvement meaningful.
+4. Team review and approval.
+5. Operational requirements satisfy.
 
-### Registration vs Deployment
+---
 
-Registration means adding a model to the registry with a name and version.
+## 8. Registration vs Deployment
+
+Very important difference.
+
+### Registration
+
+Registration means adding a model to the Model Registry with an official name and version.
+
+### Deployment
 
 Deployment means making the model available to applications through a running service.
 
-Registration does NOT automatically deploy the model.
+| Registration | Deployment |
+|---|---|
+| Adds model to registry | Makes model accessible to users/apps |
+| Gives name and version | Provides a running service/endpoint |
+| Model management step | Production availability step |
 
-### Lecture 12 – Exam Answer
+**Important:** Registration does NOT automatically deploy the model.
+
+### Lecture 12 — Exam-Ready Answer
 
 **Question: Why are model aliases useful?**
 
 Model aliases provide a stable reference to a registered model version. A serving application can load a model using an alias such as `@champion`. When a new model version is approved, the alias can be moved to that version without changing application code.
 
-### Lecture 12 Quick Revision
+### Lecture 12 Quick Recall
 
-- Run = Training attempt.
 - Registry = Model catalogue.
-- Version = Numbered release.
+- Version = Numbered model release.
 - Alias = Movable pointer.
 - Champion = Current selected model.
 - Challenger = Candidate model.
@@ -889,21 +1185,25 @@ Model aliases provide a stable reference to a registered model version. A servin
 
 ---
 
-# LECTURE 13 – THE MODEL GETS AN ADDRESS: SERVING FUNDAMENTALS
+# LECTURE 13 — MODEL SERVING: GIVING THE MODEL AN ADDRESS
 
 ## 1. Why Does a Model Need an HTTP Address?
 
-Suppose we trained a model in Python.
+Suppose humne Python mein ML model train kiya.
 
-Now an Android application is developed in Kotlin and website is developed in JavaScript.
+Ab ek Android application Kotlin mein bani hai aur website JavaScript mein.
 
-These applications cannot simply import our Python model file.
+Kya ye applications directly Python model file import kar sakti hain?
 
-Solution: Expose the model through an HTTP endpoint.
+Normally, nahi.
 
-Client sends input → Server processes input → Model predicts → Server returns output.
+Solution: Model ko HTTP endpoint ke through expose kar do.
 
-### Architecture
+### Model Serving Definition
+
+Model serving is the process of exposing a trained machine learning model through an endpoint so that applications can send input data and receive predictions over a network.
+
+### Easy Flow
 
 ```text
 Client Application
@@ -912,13 +1212,13 @@ Client Application
           | HTTP Request + JSON
           |
           v
-     Model Server
+      Model Server
           |
           v
-      ML Model
+       ML Model
           |
           v
-    Prediction
+      Prediction
           |
           | HTTP Response + JSON
           |
@@ -926,44 +1226,65 @@ Client Application
      Client Application
 ```
 
-### Exam Definition
+Client input bhejta hai → Server model ko input deta hai → Model prediction karta hai → Server result return karta hai.
 
-Model serving is the process of exposing a trained machine learning model through an endpoint so that applications can send input data and receive predictions over a network.
+**Main benefit:** Different programming languages wali applications bhi same model use kar sakti hain.
 
 ---
 
 ## 2. REST and Statelessness
 
-REST = Representational State Transfer.
+### What is REST?
 
-REST-style APIs expose resources through URLs and use standard HTTP methods.
+REST stands for Representational State Transfer.
 
-### Statelessness
+REST is an architectural style for designing network APIs using resources, URLs and standard HTTP methods.
 
-Stateless means every request contains all the information required to process it.
+Easy: REST API ek standard way provide karti hai jisse different applications network ke through communicate kar sakti hain.
 
-Server does not need to remember previous requests.
+### What is Statelessness?
 
-Benefits:
+**Definition:** Statelessness means every request contains all the information required to process it, and the server does not need to remember previous requests.
+
+### Easy Example
+
+Suppose ek user delivery prediction request bhejta hai.
+
+Request mein saari required information present hai:
+
+- Distance.
+- Preparation time.
+- Traffic.
+- Rain.
+
+Server ko previous request yaad rakhne ki zaroorat nahi.
+
+Har request independently process ho sakti hai.
+
+### Benefits of Statelessness
+
 1. Easier horizontal scaling.
 2. Any available server can process a request.
 3. Server restart does not require previous request state.
 4. Requests can be handled independently.
 
-### Problems with Stateful Server
+### Stateful Server ki Problem
 
-If server remembers the last order:
+Agar Server A ko previous order yaad hai, aur next request Server B ko mil gayi, toh Server B ke paas previous information nahi ho sakti.
 
-1. Next request may go to another server that does not know the previous order.
-2. Server restart can erase stored state.
+Server restart hone par stored state bhi lose ho sakti hai.
+
+**Remember:** Stateless = Every request carries its own required information.
 
 ---
 
 ## 3. JSON Request Format
 
-JSON is a common data format used for communication between clients and servers.
+JSON stands for JavaScript Object Notation.
 
-MLflow native serving lecture uses `dataframe_split` format.
+It is a lightweight data format commonly used for communication between clients and servers.
+
+MLflow native serving mein `dataframe_split` format use kiya gaya hai.
 
 Example:
 
@@ -983,28 +1304,49 @@ Example:
 }
 ```
 
-Explanation:
+### Isko samjho
 
-- columns = Feature names.
-- data = Feature values.
+- `columns` = Feature names.
+- `data` = Feature values.
 - One row = One input example/order.
 
-Important: JSON strings must use double quotes. Python-style single-quoted dictionaries are not valid JSON.
+Example row:
+
+`[4.2, 15, 2, 1]`
+
+Means:
+
+- Distance = 4.2 km.
+- Preparation = 15 minutes.
+- Traffic = 2.
+- Rain = 1.
+
+**Important:** Valid JSON strings must use double quotes. Python-style single-quoted dictionaries are not valid JSON.
 
 ---
 
-## 4. HTTP Methods: GET vs POST
+## 4. HTTP Methods — GET vs POST
 
 | GET | POST |
 |---|---|
 | Used to retrieve information | Used to submit data |
-| Read-oriented | Data processing |
-| Commonly used for health checks | Used for predictions |
+| Read-oriented | Used for processing/submission |
+| Commonly used for health checks | Commonly used for predictions |
 | Usually no request body dependency | Data sent in request body |
 
-Prediction uses POST because client sends input features in the request body and asks server to process them.
+### Easy Example
 
-Health check uses GET because it simply checks whether the service is available.
+GET `/ping` = Server alive hai ya nahi check karo.
+
+POST `/invocations` = Prediction ke liye input data bhejo.
+
+**Why POST for prediction?**
+
+Because client sends input features in the request body and asks the server to process them.
+
+**Why GET for health check?**
+
+Because it simply retrieves service status.
 
 ### Content-Type Header
 
@@ -1012,28 +1354,31 @@ Health check uses GET because it simply checks whether the service is available.
 Content-Type: application/json
 ```
 
-Meaning: Request body is in JSON format.
+Meaning: Request body JSON format mein hai.
 
 ---
 
 ## 5. HTTP Status Codes
 
-| Status | Meaning |
+| Status Code | Meaning |
 |---|---|
-| 200 | OK – Request successful |
+| 200 | OK — Request successful |
 | 400 | Bad Request |
-| 404 | Not Found |
+| 404 | Endpoint not found |
 | 500 | Internal Server Error |
 
-Remember:
+Easy memory:
+
 - 200 = Success.
-- 400 = Invalid/bad request.
-- 404 = Endpoint not found.
-- 500 = Server-side error.
+- 400 = Request galat.
+- 404 = Endpoint nahi mila.
+- 500 = Server ke andar unexpected error.
 
 ---
 
 ## 6. MLflow Native Model Serving
+
+Ab model ko actual HTTP endpoint provide karte hain.
 
 Command:
 
@@ -1051,13 +1396,15 @@ Windows PowerShell:
 $env:MLFLOW_TRACKING_URI = "sqlite:///mlflow.db"
 ```
 
-### Command Explanation
+### Command ka meaning
 
-- `mlflow models serve` = Starts model serving.
-- `-m` = Model URI.
-- `models:/...@champion` = Loads champion model.
-- `--port 5001` = Server port.
-- `--env-manager local` = Uses the current environment.
+| Part | Meaning |
+|---|---|
+| `mlflow models serve` | Model serving start karta hai |
+| `-m` | Model URI |
+| `models:/...@champion` | Champion model load karta hai |
+| `--port 5001` | Server port |
+| `--env-manager local` | Current environment use karta hai |
 
 ### Important Endpoints
 
@@ -1074,36 +1421,47 @@ curl -X POST http://127.0.0.1:5001/invocations \
   -d @order.json
 ```
 
+Explanation:
+
+- `curl` = HTTP request bhejne ka command-line tool.
+- `-X POST` = POST method use karo.
+- URL = Model serving endpoint.
+- `-H` = Request header.
+- `-d @order.json` = File se request body bhejo.
+
 ---
 
 ## 7. Localhost vs 0.0.0.0
 
-127.0.0.1:
+### 127.0.0.1
+
 - Loopback address.
-- Accessible only from the same machine.
+- Same machine se accessible.
+- Local testing ke liye useful.
 
-0.0.0.0:
-- Server listens on all network interfaces.
-- Other machines may access it using host machine's LAN IP.
-- Firewall and network permissions must allow access.
+### 0.0.0.0
 
-Important ports:
+- Server ko all network interfaces par listen karne ke liye bind karta hai.
+- Other machines host machine ke network IP se access kar sakti hain.
+- Firewall aur network permissions allow honi chahiye.
 
-- 5000 = MLflow tracking UI.
-- 5001 = MLflow model serving.
-- 8000 = FastAPI application.
+**Remember:**
 
-### Lecture 13 – Exam Answer
+127.0.0.1 = Local machine.
+
+0.0.0.0 = Listen on all interfaces.
+
+### Lecture 13 — Exam-Ready Answer
 
 **Question: Why is HTTP serving required for ML models?**
 
 HTTP serving exposes a trained ML model through a network endpoint. Applications written in different programming languages can send JSON requests and receive predictions without importing the Python model directly. Stateless communication also makes the service easier to scale and maintain.
 
-### Lecture 13 Quick Revision
+### Lecture 13 Quick Recall
 
 - Model Serving = Exposing model through endpoint.
-- REST = Standard API architecture.
-- Stateless = Each request is independent.
+- REST = API architectural style.
+- Stateless = Every request is independent.
 - JSON = Communication format.
 - GET = Retrieve/check.
 - POST = Submit/process.
@@ -1111,16 +1469,16 @@ HTTP serving exposes a trained ML model through a network endpoint. Applications
 - `/invocations` = Prediction.
 - 127.0.0.1 = Local machine.
 - 0.0.0.0 = All interfaces.
+- 5001 = MLflow model serving.
 
 ---
 
-# LECTURE 14 – LETTING OTHER SOFTWARE CALL IT: FASTAPI
+# LECTURE 14 — FASTAPI: BUILDING A PROPER ML API
 
-## 1. Why FastAPI?
+Lecture 13 mein humne MLflow native serving use ki.
 
-Lecture 13 used MLflow native serving.
+Lekin production applications mein kabhi-kabhi humein additional features chahiye:
 
-But production applications may need:
 - Custom validation.
 - Custom response format.
 - API documentation.
@@ -1128,15 +1486,20 @@ But production applications may need:
 
 Solution = FastAPI.
 
-Example endpoints:
+## 1. What is an API?
 
-GET `/health` → Checks service health.
+API stands for Application Programming Interface.
 
-POST `/predict` → Accepts order and returns prediction.
+**Definition:** An API is an interface that allows two software systems to communicate through predefined endpoints, request formats and response formats.
 
-### API Definition
+Easy example:
 
-API (Application Programming Interface) is an interface that allows two software systems to communicate through predefined endpoints, request formats and response formats.
+Mobile application `/predict` endpoint ko input bhejti hai aur server prediction return karta hai.
+
+### FastAPI Endpoints
+
+- GET `/health` → Service health check.
+- POST `/predict` → Input accept karke prediction return.
 
 ---
 
@@ -1147,7 +1510,7 @@ API (Application Programming Interface) is an interface that allows two software
 | Older lightweight framework | Modern API-focused framework |
 | Manual validation often needed | Pydantic validation |
 | Documentation usually configured separately | Automatic interactive documentation |
-| Traditional synchronous style | Supports sync and async |
+| Traditional synchronous style | Supports synchronous and asynchronous code |
 
 ### Why FastAPI?
 
@@ -1155,13 +1518,29 @@ API (Application Programming Interface) is an interface that allows two software
 2. Automatic API documentation at `/docs`.
 3. Suitable for building modern APIs.
 
+**Exam point:** FastAPI simplifies API development through validation and automatic documentation.
+
 ---
 
 ## 3. Pydantic Schema and Validation
 
-Pydantic defines the expected request structure and validation rules.
+Ye concept important hai.
 
-Example:
+### What is Pydantic?
+
+Pydantic is a Python library used to define data schemas and validate data using Python type annotations.
+
+Easy example:
+
+Suppose prediction ke liye distance, preparation time, traffic aur rain chahiye.
+
+Lekin user ne distance `-5` bhej diya.
+
+Negative distance valid nahi hai.
+
+Pydantic schema rules define karta hai aur invalid input ko reject karne mein help karta hai.
+
+### Example
 
 ```python
 from pydantic import BaseModel, Field
@@ -1177,33 +1556,36 @@ class Order(BaseModel):
 
 | Constraint | Meaning |
 |---|---|
-| gt | Greater than (>) |
-| ge | Greater than or equal (>=) |
-| lt | Less than (<) |
-| le | Less than or equal (<=) |
-| ... | Required field |
+| `gt` | Greater than (>) |
+| `ge` | Greater than or equal (>=) |
+| `lt` | Less than (<) |
+| `le` | Less than or equal (<=) |
+| `...` | Required field |
 
-Example:
+Examples:
 
-`gt=0` → Distance must be greater than 0.
-
-`le=50` → Distance must be at most 50.
-
-`ge=1, le=3` → Traffic level must be between 1 and 3.
+- `gt=0` → Distance 0 se greater honi chahiye.
+- `le=50` → Distance maximum 50 ho sakti hai.
+- `ge=1, le=3` → Traffic level 1 se 3 ke beech hona chahiye.
+- `...` → Field required hai.
 
 ### Runtime Validation
 
-When a client sends invalid input, FastAPI validates the request before passing it to the endpoint function.
+Jab client invalid input bhejta hai, FastAPI endpoint function ko call karne se pehle request validate karta hai.
 
-Invalid input is rejected before reaching the ML model.
+Invalid input ML model tak pahunchne se pehle reject ho sakta hai.
 
-This prevents nonsensical predictions.
+**Benefit:** Invalid inputs se nonsensical predictions generate hone ka risk kam hota hai.
 
 ---
 
 ## 4. Response Model
 
-Response structure can also be defined.
+Request model batata hai ki client se kya input expected hai.
+
+Response model batata hai ki API client ko kya output degi.
+
+Example:
 
 ```python
 class Prediction(BaseModel):
@@ -1220,16 +1602,23 @@ Example response:
 }
 ```
 
-This is an illustrative response, not an actual model output.
+Ye illustrative response hai.
 
-Benefits:
-- Predictable response structure.
-- Client knows which fields to expect.
-- Model version can be communicated.
+### Benefits
+
+1. Predictable response structure.
+2. Client ko pata hota hai kaunse fields milenge.
+3. Model version communicate kiya ja sakta hai.
+
+**Remember:**
+
+Request schema = Client se kya lena hai.
+
+Response schema = Client ko kya dena hai.
 
 ---
 
-## 5. FastAPI Application
+## 5. FastAPI Application — Complete Code
 
 ```python
 from fastapi import FastAPI
@@ -1282,39 +1671,58 @@ Note: `load_model_once()` is a placeholder for actual project-specific model-loa
 
 ### Code Explanation
 
-`app = FastAPI()` → Creates application.
+| Code | Meaning |
+|---|---|
+| `app = FastAPI()` | Creates FastAPI application |
+| `@app.get("/health")` | Creates GET endpoint |
+| `@app.post("/predict")` | Creates POST endpoint |
+| `order: Order` | Validates request using Order schema |
+| `response_model=Prediction` | Defines expected response structure |
+| `_model.predict(row)` | Generates prediction |
+| `float()` | Converts NumPy value to Python float |
+| `round(minutes, 1)` | Rounds prediction to one decimal |
+| `model_version` | Identifies model version |
 
-`@app.get("/health")` → Creates GET endpoint.
+### Why use float()?
 
-`@app.post("/predict")` → Creates POST endpoint.
+ML libraries can return NumPy numerical values.
 
-`order: Order` → Validates request using Order schema.
+Normal Python `float` JSON serialization ke liye suitable hota hai.
 
-`response_model=Prediction` → Defines expected response structure.
+Isliye:
 
-`_model.predict(row)` → Performs prediction.
-
-`float()` → Converts NumPy value to normal Python float for JSON serialization.
-
-`round(minutes, 1)` → Rounds prediction to one decimal place.
-
-`model_version` → Identifies the model version.
+```python
+minutes = float(_model.predict(row)[0])
+```
 
 ---
 
-## 6. Load Model Once at Startup
+## 6. Why Load Model Once at Startup?
 
-Wrong approach: Loading the model inside every `/predict` request.
+Two approaches samjho.
+
+### Wrong Approach
+
+Har `/predict` request par model load karna.
 
 Problems:
+
 1. Repeated disk operations.
 2. Increased latency.
 3. Extra resource usage.
 4. Poor performance under high traffic.
 
-Correct approach:
+### Correct Approach
 
-Load the model once when the application starts and reuse the loaded model for every request.
+Application start hone par model ek baar load karo aur har request mein same loaded model reuse karo.
+
+**Easy analogy:**
+
+Har customer ke aane par restaurant ka kitchen dobara build nahi karte. Kitchen ek baar ready hota hai aur multiple orders handle karta hai.
+
+**Exam answer:**
+
+The model should be loaded once at application startup and reused for incoming requests. This avoids repeated disk operations, reduces latency and improves application performance.
 
 ---
 
@@ -1334,7 +1742,13 @@ Example health response:
 }
 ```
 
-In real implementation, `model_loaded` should reflect actual model state, not be blindly hardcoded.
+`model_loaded` should reflect actual model state, not be blindly hardcoded.
+
+**Remember:**
+
+Health endpoint checks service status.
+
+Prediction endpoint performs actual model prediction.
 
 ---
 
@@ -1346,19 +1760,25 @@ Command:
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
-Explanation:
+### Command Explanation
 
-- Uvicorn = ASGI server.
+- `uvicorn` = ASGI server.
 - First `app` = Python file name `app.py`.
 - Second `app` = FastAPI application object.
 - `0.0.0.0` = Listen on all network interfaces.
 - `8000` = Port number.
 
+### What is Uvicorn?
+
+Uvicorn is an ASGI server used to run FastAPI applications.
+
+Easy: FastAPI application likhte hain, Uvicorn us application ko server ke through run karta hai.
+
 ---
 
 ## 9. Automatic API Documentation
 
-FastAPI automatically generates interactive documentation.
+FastAPI automatically interactive API documentation generate karta hai.
 
 URL:
 
@@ -1367,33 +1787,37 @@ http://127.0.0.1:8000/docs
 ```
 
 Documentation is generated using:
+
 - Route decorators.
 - Type hints.
 - Pydantic schemas.
 
-Benefits:
+### Benefits
+
 1. Developers can inspect available endpoints.
 2. Request and response structures are visible.
 3. APIs can be tested interactively.
 4. Documentation remains linked to code schemas, reducing mismatch.
 
+**Remember:** `/docs` = Interactive API documentation.
+
 ---
 
 ## 10. 422 Unprocessable Entity
 
-FastAPI commonly returns 422 when JSON is valid but input violates schema validation rules.
+FastAPI commonly returns 422 when the request can be parsed, but its data violates schema validation rules.
 
-Examples:
+### Examples
 
-- distance_km = -5, while `gt=0`.
-- traffic_level = 9, while allowed range is 1–3.
+- `distance_km = -5`, while `gt=0`.
+- `traffic_level = 9`, while allowed range is 1–3.
 - Required field is missing.
 
 Meaning:
 
-The request could be parsed, but its data did not satisfy validation rules.
+Request ka format parse ho gaya, lekin data validation rules satisfy nahi kar raha.
 
-Important: 422 does not necessarily mean server crash. It can be the expected result of validation.
+**Important:** 422 ka matlab server crash hona zaroori nahi. Ye expected validation response ho sakta hai.
 
 ### 400 vs 422 vs 500
 
@@ -1413,13 +1837,13 @@ Important: 422 does not necessarily mean server crash. It can be the expected re
 - Not including model version.
 - Not providing health endpoint.
 
-### Lecture 14 – Exam Answer
+### Lecture 14 — Exam-Ready Answer
 
 **Question: Why is FastAPI suitable for ML APIs?**
 
 FastAPI is suitable for ML APIs because it supports type-hint-based request validation through Pydantic and automatically generates interactive API documentation. A POST `/predict` endpoint accepts validated input and returns a structured prediction, while a GET `/health` endpoint checks service availability.
 
-### Lecture 14 Quick Revision
+### Lecture 14 Quick Recall
 
 - FastAPI = API framework.
 - Pydantic = Request schema and validation.
@@ -1430,111 +1854,247 @@ FastAPI is suitable for ML APIs because it supports type-hint-based request vali
 - Model = Load once at startup.
 - `float()` = NumPy scalar to Python float.
 - Uvicorn = ASGI server.
+- 8000 = FastAPI port.
 
 ---
 
-# MOST IMPORTANT COMPARISONS FOR EXAM
+# MOST IMPORTANT DIFFERENCES — MODULE 2
 
-## 1. Notebook vs Package
+## 1. Notebook vs Python Package
 
-Notebook:
-- Experimentation.
-- Hidden state.
-- Cells.
-- Difficult testing.
-
-Package:
-- Reusable code.
-- Functions/modules.
-- Clear imports.
-- Easier testing.
+| Notebook | Python Package |
+|---|---|
+| Experimentation | Reusable code |
+| Cells | Functions/modules |
+| Hidden state possible | Clear execution flow |
+| Difficult testing | Easier testing |
 
 ## 2. Function vs Class
 
-Function:
-- Performs a task.
-- Takes input and returns output.
+| Function | Class |
+|---|---|
+| Performs a specific task | Combines data and methods |
+| Input → Output | Maintains object state |
+| Simple reusable operation | Useful when state persists |
 
-Class:
-- Combines data and methods.
-- Maintains state.
+## 3. Configuration vs Source Code
 
-## 3. Config vs Code
+| Configuration | Source Code |
+|---|---|
+| Stores changeable settings | Contains program logic |
+| Example: YAML | Example: Python |
+| Can change settings without editing logic | Defines how the program works |
 
-Config:
-- Stores changeable settings.
-- Example: YAML.
+## 4. Print vs Assert
 
-Code:
-- Contains logic and instructions.
-- Example: Python functions.
+| Print | Assert |
+|---|---|
+| Displays output | Checks expected condition |
+| Used for display/debugging | Used for testing |
+| Does not automatically fail on wrong output | Fails when condition is false |
 
-## 4. log_param vs log_metric vs log_artifact
+## 5. log_param vs log_metric vs log_artifact
 
-- `log_param()` = Hyperparameters.
-- `log_metric()` = Performance scores.
-- `log_artifact()` = Supporting files.
-- `log_model()` = Trained model.
+| Function | Stores |
+|---|---|
+| `log_param()` | Hyperparameters/settings |
+| `log_metric()` | Performance scores |
+| `log_artifact()` | Supporting files |
+| `log_model()` | Trained model |
 
-## 5. Run vs Registry vs Version vs Alias
+## 6. Run vs Experiment vs Registry
 
-- Run = One training attempt.
-- Registry = Model catalogue.
-- Version = Numbered model release.
-- Alias = Movable pointer.
+| Term | Meaning |
+|---|---|
+| Run | One training attempt |
+| Experiment | Collection of related runs |
+| Registry | Catalogue of registered models |
 
-## 6. Register vs Deploy
+## 7. Version vs Alias
 
-Register:
-- Add model to registry.
-- Assign name/version.
+| Version | Alias |
+|---|---|
+| Numbered model release | Movable pointer |
+| Identifies a specific version | Points to a selected version |
+| Example: Version 2 | Example: `@champion` |
 
-Deploy:
-- Make model available through a running service.
+## 8. Champion vs Challenger
 
-Registration does not automatically deploy a model.
+| Champion | Challenger |
+|---|---|
+| Currently selected model | Candidate model |
+| Used for serving | Under evaluation |
+| Approved choice | Possible replacement |
 
-## 7. GET vs POST
+## 9. Registration vs Deployment
 
-GET:
-- Retrieve/check information.
-- Example: `/health`.
+| Registration | Deployment |
+|---|---|
+| Adds model to registry | Makes model available through service |
+| Assigns name/version | Provides running endpoint |
+| Model management | Production availability |
 
-POST:
-- Submit/process information.
-- Example: `/predict`.
-
-## 8. MLflow Native Serving vs FastAPI
+## 10. MLflow Native Serving vs FastAPI
 
 | MLflow Native Serving | FastAPI |
 |---|---|
 | Serves logged ML model | Builds custom API |
-| `/invocations` | Custom `/predict` |
+| Common prediction endpoint: `/invocations` | Custom endpoint: `/predict` |
 | Quick model serving | Custom validation and response |
 | MLflow-managed serving | Pydantic and automatic docs |
 
-## 9. 400 vs 422 vs 500
+**Easy explanation:**
 
-- 400 = Bad request.
-- 422 = Validation failed.
-- 500 = Internal server error.
+MLflow native serving = Model ko quickly API ke through serve karna.
+
+FastAPI = Apni requirements ke according proper API banana.
+
+## 11. GET vs POST
+
+| GET | POST |
+|---|---|
+| Retrieve/check information | Submit/process data |
+| Health check | Prediction |
+| Example: `/health` | Example: `/predict` |
+
+## 12. 400 vs 422 vs 500
+
+| Code | Meaning |
+|---|---|
+| 400 | Bad request |
+| 422 | Validation failed |
+| 500 | Internal server error |
 
 ---
 
-# COMPLETE MODULE 2 – LAST-MINUTE REVISION TABLE
+# IMPORTANT COMMAND BANK
 
-| Lecture | Main Concept | Keywords |
-|---|---|---|
-| L9 | Notebook to Package | Hidden state, Functions, Classes, Refactoring |
-| L10 | Config and Testing | YAML, safe_load, pytest, assert, parametrize |
-| L11 | Experiment Tracking | MLflow, Run, Parameters, Metrics, Artifacts |
-| L12 | Model Registry | Version, Alias, Champion, Challenger |
-| L13 | Model Serving | REST, HTTP, JSON, Stateless, POST |
-| L14 | Custom API | FastAPI, Pydantic, Validation, /docs, 422 |
+## Lecture 9 — Editable Installation
+
+```bash
+pip install -e .
+```
+
+## Lecture 10 — Load YAML
+
+```python
+import yaml
+
+with open("params.yaml") as file:
+    params = yaml.safe_load(file)
+```
+
+## Lecture 10 — Run Tests
+
+```bash
+python -m pytest -q
+```
+
+## Lecture 11 — MLflow Tracking
+
+```python
+mlflow.set_tracking_uri("sqlite:///mlflow.db")
+
+mlflow.set_experiment("delivery-time-prediction")
+
+with mlflow.start_run():
+    mlflow.log_param("max_depth", 8)
+    mlflow.log_metric("mae", 2.4)
+    mlflow.sklearn.log_model(model, name="model")
+    mlflow.log_artifact("params.yaml")
+```
+
+## Lecture 11 — Start Tracking Server
+
+```bash
+mlflow server --backend-store-uri sqlite:///mlflow.db --port 5000
+```
+
+## Lecture 12 — Register Model
+
+```python
+mlflow.register_model(
+    f"runs:/{run_id}/model",
+    "delivery-time-model"
+)
+```
+
+## Lecture 12 — Set Champion Alias
+
+```python
+client.set_registered_model_alias(
+    "delivery-time-model",
+    "champion",
+    version=2
+)
+```
+
+## Lecture 12 — Load Champion
+
+```python
+model = mlflow.pyfunc.load_model(
+    "models:/delivery-time-model@champion"
+)
+```
+
+## Lecture 13 — Serve Champion
+
+```bash
+mlflow models serve \
+  -m "models:/delivery-time-model@champion" \
+  --port 5001 --env-manager local
+```
+
+## Lecture 13 — Send Prediction Request
+
+```bash
+curl -X POST http://127.0.0.1:5001/invocations \
+  -H "Content-Type: application/json" \
+  -d @order.json
+```
+
+## Lecture 14 — Run FastAPI
+
+```bash
+python -m uvicorn app:app --host 0.0.0.0 --port 8000
+```
 
 ---
 
-# 15 MOST IMPORTANT FACTS TO REMEMBER
+# HOW TO WRITE ANSWERS IN THE EXAM
+
+## For 2 Marks
+
+- Write direct definition.
+- Add 1–2 important points.
+- Give one example if possible.
+
+Example: What is a Model Registry?
+
+A Model Registry is a central system used to manage registered ML models and their versions. It provides model identification and version management.
+
+## For 6 Marks
+
+- Definition and purpose.
+- Explanation in 3–4 points.
+- Working/steps.
+- Small diagram, code or comparison table.
+- Benefits and important point.
+
+## For 8 Marks
+
+- Explain the problem.
+- Give definition.
+- Draw architecture/flow diagram.
+- Explain components.
+- Write working steps.
+- Add relevant code/commands.
+- Mention benefits and limitations.
+- Finish with a conclusion.
+
+---
+
+# MOST IMPORTANT CONCEPTUAL TRAPS
 
 1. Notebook hidden state can reduce reproducibility.
 2. Function contract defines inputs, outputs and behaviour.
@@ -1551,171 +2111,54 @@ POST:
 13. Champion alias can be moved without changing serving code.
 14. Prediction requests use POST and JSON.
 15. FastAPI provides Pydantic validation and automatic `/docs`.
+16. Registration does not automatically mean deployment.
+17. Registry is not a backup.
+18. Load the model once at startup, not for every request.
+19. 422 is a validation response, not necessarily a server crash.
+20. `127.0.0.1` is local; `0.0.0.0` binds to all interfaces.
 
 ---
 
-# IMPORTANT COMMAND BANK
+# FINAL MODULE 2 MEMORY STORY
 
-## Lecture 9 – Editable Install
+| Lecture | One-line Recall |
+|---|---|
+| L9 | Notebook code ko reusable Python package banao |
+| L10 | Settings separate rakho aur automated testing karo |
+| L11 | Har experiment ka record MLflow mein rakho |
+| L12 | Best model ko registry mein version aur alias do |
+| L13 | Model ko HTTP endpoint ke through accessible banao |
+| L14 | FastAPI se validated aur documented API banao |
 
-```bash
-pip install -e .
-```
-
-## Lecture 10 – Load YAML
-
-```python
-import yaml
-
-with open("params.yaml") as file:
-    params = yaml.safe_load(file)
-```
-
-## Lecture 10 – Run Tests
-
-```bash
-python -m pytest -q
-```
-
-## Lecture 11 – MLflow Tracking
-
-```python
-mlflow.set_tracking_uri("sqlite:///mlflow.db")
-
-mlflow.set_experiment("delivery-time-prediction")
-
-with mlflow.start_run():
-    mlflow.log_param("max_depth", 8)
-    mlflow.log_metric("mae", 2.4)
-    mlflow.sklearn.log_model(model, name="model")
-    mlflow.log_artifact("params.yaml")
-```
-
-## Lecture 11 – Start Tracking Server
-
-```bash
-mlflow server --backend-store-uri sqlite:///mlflow.db --port 5000
-```
-
-## Lecture 12 – Register Model
-
-```python
-mlflow.register_model(
-    f"runs:/{run_id}/model",
-    "delivery-time-model"
-)
-```
-
-## Lecture 12 – Set Champion Alias
-
-```python
-client.set_registered_model_alias(
-    "delivery-time-model",
-    "champion",
-    version=2
-)
-```
-
-## Lecture 12 – Load Champion
-
-```python
-model = mlflow.pyfunc.load_model(
-    "models:/delivery-time-model@champion"
-)
-```
-
-## Lecture 13 – Serve Champion
-
-```bash
-mlflow models serve \
-  -m "models:/delivery-time-model@champion" \
-  --port 5001 --env-manager local
-```
-
-## Lecture 13 – Send Prediction Request
-
-```bash
-curl -X POST http://127.0.0.1:5001/invocations \
-  -H "Content-Type: application/json" \
-  -d @order.json
-```
-
-## Lecture 14 – Run FastAPI
-
-```bash
-python -m uvicorn app:app --host 0.0.0.0 --port 8000
-```
-
----
-
-# HOW TO WRITE ANSWERS IN EXAM
-
-## For 2 Marks
-- Write direct definition.
-- Add 1–2 important points.
-- Give one example if possible.
-
-## For 6 Marks
-- Definition and purpose.
-- Working/steps.
-- Small diagram or code.
-- Advantages and important point.
-
-## For 8 Marks
-- Explain the problem.
-- Draw architecture/flow diagram.
-- Explain components.
-- Write working steps.
-- Add relevant code/commands.
-- Mention benefits and limitations.
-
----
-
-# UNIVERSAL MODULE 2 ARCHITECTURE
-
-```text
-       JUPYTER NOTEBOOK
-              |
-              v
-      PYTHON PACKAGE
-              |
-              v
-       CONFIG + TESTS
-              |
-              v
-     MLFLOW EXPERIMENTS
-              |
-              v
-       MODEL REGISTRY
-              |
-              v
-       MODEL SERVING
-              |
-              v
-        FASTAPI SERVER
-              |
-              v
-     WEB / ANDROID / CLIENT
-```
-
-# FINAL MEMORY STORY
-
-L9: Code ko reusable banao.
-
-L10: Settings alag rakho aur testing karo.
-
-L11: Har experiment ka record rakho.
-
-L12: Best model ko registry mein version aur champion alias do.
-
-L13: Model ko HTTP address do.
-
-L14: FastAPI se validated aur documented API banao.
-
-**MODULE 2 IN ONE LINE:**
+## MODULE 2 IN ONE LINE
 
 We convert experimental ML code into a tested, tracked, versioned and accessible production service.
 
----
+**Final flow:**
 
-*Note: Code snippets exam-oriented templates hain. Actual project-specific model paths, function names and outputs implementation ke according adjust karne honge.*
+```text
+NOTEBOOK
+   |
+   v
+PYTHON PACKAGE
+   |
+   v
+CONFIG + TESTS
+   |
+   v
+MLFLOW TRACKING
+   |
+   v
+MODEL REGISTRY
+   |
+   v
+MODEL SERVING
+   |
+   v
+FASTAPI
+   |
+   v
+CLIENT APPLICATIONS
+```
+
+**MODULE 2 COMPLETE — LECTURES 9–14.**
