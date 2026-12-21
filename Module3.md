@@ -1,180 +1,173 @@
-# SCSE3040 — Machine Learning Operations
-# Module 3 Revision Notes: Lectures 15, 17, 18 & 19
+# SCSE3040 — MLOps
+# MODULE 3 — COMPLETE EXAM REVISION (HINGLISH)
 
-**Bennett University | B.Tech CSE | 5th Semester | 2026–27**
+## Module 3 ka overall idea
 
-These notes cover all major concepts, terminology, commands, examples, comparisons, common mistakes and lecture summaries from the four lectures.
+Pichhle module mein humne model train kiya, MLflow se track kiya aur FastAPI se prediction endpoint banaya.
+
+Ab problem ye hai:
+
+- Application ko online kaise rakhein?
+- Same application doosre computer par kaise chalayein?
+- Multiple containers ko connect kaise karein?
+- Data ko container delete hone ke baad bhi kaise bachayein?
+- Puri application ko ek command se kaise start karein?
+- Application ko automatically manage kaise karein?
+
+Module 3 inhi problems ko solve karta hai.
+
+**Complete journey:**
+
+Cloud → Docker → Image → Container → Networking → Volumes → Docker Compose → Pipelines → Logging → Kubernetes
 
 ---
 
-# LECTURE 15 — SOMEBODY ELSE'S COMPUTER: PUTTING THE MODEL ONLINE
+# LECTURE 15 — CLOUD DEPLOYMENT
 
-## 1. Why do we need cloud deployment?
+## 1. Cloud ki zarurat kyun hai?
 
-Till Lecture 14, we created a FastAPI service with a `/predict` endpoint. But it was running only on our laptop.
+Abhi tak humari FastAPI application laptop par chal rahi thi.
 
-Think about this situation:
+Socho:
+- Tumhara laptop API chala raha hai.
+- Koi doosra person API use karna chahta hai.
+- Tum laptop band kar dete ho.
+- API unavailable ho jaati hai.
 
-- Your laptop is running the API.
-- Someone wants to use the API.
-- You close your laptop or switch it off.
-- The API becomes unavailable.
+Real application ko 3 cheezein chahiye:
 
-A real application needs:
+1. **Uptime:** Application available rehni chahiye.
+2. **Public Address:** Doosre users bhi application access kar sakein.
+3. **Reliability:** Application tumhare personal laptop par dependent nahi honi chahiye.
 
-1. **Uptime:** The service should remain available even when we are sleeping or our laptop is switched off.
-2. **Public address:** Other people and applications should be able to access it.
-3. **Reliability:** The service should not depend on our personal laptop.
-
-### What is cloud computing?
+## 2. Cloud Computing kya hai?
 
 **Cloud computing means using computing resources hosted and maintained by another provider instead of managing our own physical computer.**
 
-Simple analogy: Instead of buying and maintaining your own car, you rent one whenever needed.
+Easy example: Apna computer khareedne aur maintain karne ke bajaye kisi provider ka computer rent par lena.
 
-Cloud is essentially somebody else's computer, professionally maintained and kept running.
+Cloud = Somebody else's professionally maintained computer.
 
-## 2. Three levels of cloud services
+## 3. Three levels of Cloud Services
 
-Cloud providers offer three broad levels.
+Ye bahut important comparison hai.
 
 ### A. Machine / Virtual Machine (IaaS)
 
-You rent a virtual computer and install everything yourself.
+Provider tumhe ek virtual computer deta hai. Baaki setup tumhe khud karna hota hai.
 
-You manage:
-- Operating system.
-- Python and dependencies.
-- Application code.
-- Server configuration.
-- Updates and maintenance.
+Tum manage karoge:
+- Operating System
+- Python and dependencies
+- Application code
+- Server configuration
+- Updates and maintenance
 
-**Advantage:** Maximum control and flexibility.
+**Advantage:** Maximum control.
 
-**Disadvantage:** Maximum responsibility and setup work.
-
-Example: Renting a virtual machine on a cloud provider.
+**Disadvantage:** Maximum setup aur maintenance work.
 
 ### B. Platform (PaaS)
 
-You provide your application code, and the platform builds and runs it.
+Tum application code provide karte ho. Platform application ko build aur run karta hai.
 
-You generally provide:
-- Git repository.
-- Dependencies (`requirements.txt`).
-- Start command.
+Generally tum provide karte ho:
+- Git repository
+- requirements.txt
+- Start command
 
-The platform manages much of the server infrastructure.
+Platform server infrastructure ka major part manage karta hai.
 
 **Advantage:** Less setup and server maintenance.
 
-**Disadvantage:** Less control than managing your own machine.
+**Disadvantage:** VM se less control.
 
 Example: Render.
 
 ### C. Model Service
 
-You provide the trained model, and the provider manages model serving.
+Tum trained model provide karte ho aur provider model serving manage karta hai.
 
 **Advantage:** Least infrastructure work.
 
-**Disadvantage:** Least control over the underlying serving setup and greater dependence on the provider.
+**Disadvantage:** Least control and greater provider dependency.
 
-### Comparison
+### Comparison — Exam mein likhna
 
-| Feature | Machine / VM | Platform / PaaS | Model Service |
-|---|---|---|---|
-| What you provide | Machine configuration and code | Application code | Trained model |
-| Setup work | High | Medium/Low | Low |
-| Control | Highest | Medium | Lowest |
-| Responsibility | Mostly you | Shared with provider | Mostly provider |
-| Best for | Custom infrastructure | Student and web applications | Managed model deployment |
+| Machine / VM | Platform / PaaS | Model Service |
+|---|---|---|
+| Machine configuration and code | Application code | Trained model |
+| Highest setup work | Medium/low setup | Lowest setup |
+| Highest control | Medium control | Lowest control |
+| Mostly you manage | Shared responsibility | Mostly provider manages |
 
-**Remember:** Moving from machine → platform → model service means the provider does more work for you, but you generally get less control.
+**Memory trick:** Machine → Platform → Model Service jaate hue provider zyada work karta hai, lekin tumhara control kam hota hai.
 
-## 3. What are we actually paying for?
-
-Cloud services provide three important benefits:
+## 4. Cloud ke benefits
 
 ### A. Uptime
 
-The provider maintains infrastructure so that your service can remain available.
+Provider infrastructure maintain karta hai, jisse service available reh sakti hai.
 
 ### B. Elasticity
 
-Resources can increase or decrease according to demand.
+Demand ke according resources increase ya decrease ho sakte hain.
 
 Example:
-- Friday night: 10 machines may be required.
-- Tuesday: Only 1 machine may be required.
+- High traffic: 10 machines ki zarurat.
+- Low traffic: Sirf 1 machine sufficient.
 
 ### C. No hardware ownership
 
-You don't need to:
-- Buy physical servers.
-- Cool the servers.
-- Replace damaged hardware.
-- Maintain the physical infrastructure.
+Tumhe physical servers khareedne, cool karne ya repair karne ki zarurat nahi.
 
-### The cloud cost trap
+### Cloud Cost Trap
 
-Cloud can be cheap to start, but expensive if you forget about running resources.
+Cloud automatically cheaper nahi hota.
 
-Example: You rent a machine for a project and forget to shut it down during holidays. It can continue generating charges even when nobody uses it.
+Example: Tumne project ke liye VM rent ki aur holidays mein band karna bhool gaye. Machine use nahi ho rahi, lekin charges generate ho sakte hain.
 
-**Important exam point:** Cloud is not automatically cheaper. It is easier to start, but at steady usage it may not be cheaper than owning infrastructure.
+**Exam point:** Cloud is easy to start with, but unused running resources can increase cost.
 
-### Common cloud mistakes
+Common mistakes:
+- Cloud ko always cheap samajhna.
+- Unused machines running chhod dena.
+- Simple project ke liye unnecessarily VM lena.
+- API keys/passwords code mein hard-code karna.
 
-1. Assuming cloud is always cheaper.
-2. Leaving unused machines running and wasting free credits.
-3. Renting a VM when a platform would be sufficient.
-4. Putting API keys or passwords directly inside code. They may end up in Git and become publicly exposed.
+## 5. Student Deployment Options
 
----
+Lecture mein do options diye gaye hain:
 
-## 4. Student deployment path
+### Hugging Face Spaces
+- Application repository push karo.
+- Hugging Face application host karta hai.
+- Public address milta hai.
 
-For college projects and final-year projects, we generally do not need expensive corporate cloud infrastructure.
+### Render
+- Git repository connect karo.
+- Render application build karta hai.
+- Application host aur run karta hai.
 
-The lecture introduces two options:
+Free-tier limits change ho sakti hain.
 
-### A. Hugging Face Spaces
-
-- Push your application repository.
-- Hugging Face hosts the application.
-- You get a public web page/address.
-
-### B. Render
-
-- Connect your Git repository.
-- Render builds your application.
-- Render hosts and runs your service.
-
-Both are presented in the lecture as options with free tiers suitable for a delivery-time prediction service. Free-tier limits and availability can change.
-
-## 5. How does deployment actually happen?
-
-The deployment process follows four steps:
+## 6. Deployment ka actual process
 
 ```text
 Push code to Git
-       |
-       v
+       ↓
 Host builds application
-       |
-       v
+       ↓
 Host starts service
-       |
-       v
-Public web address is generated
+       ↓
+Public web address generated
 ```
 
-The host needs two main things:
+Host ko mainly 2 cheezein chahiye:
 
-### 1. requirements.txt — What to install
+### A. requirements.txt
 
-Example:
+Isme required Python packages hote hain.
 
 ```text
 fastapi
@@ -182,282 +175,210 @@ uvicorn
 scikit-learn
 ```
 
-It tells the host which Python packages are required.
-
-### 2. Start command — What to run
+### B. Start Command
 
 ```bash
 uvicorn app:app --host 0.0.0.0 --port $PORT
 ```
 
-Understand each part:
-
 | Part | Meaning |
 |---|---|
-| `uvicorn` | Starts the ASGI server |
-| `app:app` | File `app.py`, FastAPI object `app` |
-| `--host 0.0.0.0` | Listen on all network interfaces |
-| `--port $PORT` | Use the port assigned by the hosting provider |
+| uvicorn | Starts ASGI server |
+| app:app | app.py file, app FastAPI object |
+| 0.0.0.0 | Listen on all network interfaces |
+| $PORT | Port assigned by hosting provider |
 
-### Why 0.0.0.0?
+### 127.0.0.1 vs 0.0.0.0
 
-`127.0.0.1` means the service listens only on the local loopback interface.
+- `127.0.0.1`: Service sirf local loopback interface par listen karti hai.
+- `0.0.0.0`: Service all available network interfaces par listen karti hai.
 
-`0.0.0.0` means the service listens on all available network interfaces.
+Hosted application ke liye generally `0.0.0.0` use karte hain, taaki host service tak pahunch sake.
 
-For hosted applications, the host needs to be able to reach the service. Therefore, use `0.0.0.0`.
+### $PORT kyun?
 
-### Why $PORT?
-
-The hosting provider assigns a port to your application.
-
-Therefore, do not hard-code port 8000.
-
-Use:
+Provider apni taraf se port assign kar sakta hai. Isliye hard-code 8000 nahi karna chahiye.
 
 ```bash
 --port $PORT
 ```
 
-This lets the application use the port provided by the host.
+## 7. Four-item Pre-deployment Checklist
 
-## 6. Four-item pre-deployment checklist
+Deploy karne se pehle check karo:
 
-Before deploying an application, verify these four things:
+1. requirements.txt mein saari required dependencies hain.
+2. Application `0.0.0.0` par bind karti hai aur host ka port use karti hai.
+3. Secrets environment variables se read ho rahe hain.
+4. `/health` endpoint successfully respond karta hai.
 
-1. `requirements.txt` contains every required import/dependency, preferably with versions.
-2. The application binds to `0.0.0.0` and reads the host's port.
-3. Secrets are read from environment variables, not hard-coded in source code.
-4. `/health` endpoint responds successfully so the host can check whether the service is alive.
+### Common errors
 
-### Common free-tier deployment errors
-
-| Mistake | Why it causes a problem |
+| Mistake | Problem |
 |---|---|
-| Hard-coding port 8000 | Host may assign a different port |
-| Using `127.0.0.1` | External requests cannot reach the service |
-| Committing a very large model file | Host may have file-size limits |
-| Expecting service to stay active | Free services may sleep when idle |
+| Hard-coded port 8000 | Host different port assign kar sakta hai |
+| 127.0.0.1 | External requests service tak nahi pahunchengi |
+| Large model file | Hosting file-size limits |
+| Free service sleeping | First request slow ho sakti hai |
 
-**Cold start:** When a free service sleeps after inactivity, the first request after waking it up may take longer than usual.
+**Cold Start:** Free service idle hone par sleep kar sakti hai. Wake up hone ke baad first request ko extra time lag sakta hai.
 
----
+## 8. Managed ML Services
 
-## 7. When is a free host not enough?
+Large cloud providers complete ML platforms provide karte hain.
 
-Companies may have requirements that free hosting cannot satisfy.
-
-Examples:
-
-1. Customer data must remain in a particular country.
-2. The service must provide a written 99.9% availability commitment.
-3. The application must handle hundreds of requests per second at unpredictable times.
-
-At this point, the company is paying not only for computing but also for reliability, accountability and managed infrastructure.
-
-## 8. Managed Machine Learning Services
-
-Large cloud providers offer complete machine learning platforms.
-
-Examples from the lecture:
-
-| Provider | Managed ML service |
+| Provider | Service |
 |---|---|
 | Google Cloud | Vertex AI |
 | AWS | SageMaker |
 | Microsoft Azure | Azure Machine Learning |
 
-### What do managed ML services bundle?
+Ye services provide kar sakti hain:
+- Model training
+- Model registry
+- Model endpoints
+- Monitoring
+- Access control
 
-They can provide:
+### Advantages vs Disadvantages
 
-1. Model training.
-2. Model registry.
-3. One-click model endpoints.
-4. Monitoring.
-5. Access control.
-
-Instead of building and maintaining all these components independently, the company rents them as a managed service.
-
-## 9. Advantages and disadvantages of managed ML services
-
-| What you gain | What you give up |
+| Advantages | Disadvantages |
 |---|---|
-| Someone else handles infrastructure support | Understanding exactly how everything works |
-| Scaling infrastructure | Easy movement to another provider |
-| Audit trails | Predictable billing |
-| Access control | Pipeline portability |
-| Weeks of engineering time saved | Some control over the platform |
+| Infrastructure support | Less internal control |
+| Scaling | Provider dependency |
+| Audit trails | Portability issues |
+| Access control | Vendor lock-in |
+| Engineering time saved | Some platform-specific code |
 
-**Why do we learn open-source tools first?**
-
-Because understanding tools such as MLflow, FastAPI and Docker helps us understand what managed services are doing internally.
-
-## 10. Vendor Lock-in
+## 9. Vendor Lock-in
 
 **Vendor lock-in means becoming dependent on one cloud provider's proprietary services, making it difficult and expensive to move to another provider.**
 
 Example:
 
-A company builds its entire ML pipeline using one provider's special APIs and services.
-
-Later, it wants to move to another cloud provider. The company may need to rewrite significant parts of its pipeline.
+Company ne apna complete ML pipeline ek provider ke special APIs par banaya. Ab doosre provider par move karna hai, toh kaafi code rewrite karna padega.
 
 ### How to reduce vendor lock-in?
 
-1. Keep models in standard formats instead of provider-specific formats.
-2. Keep training code runnable on a normal machine.
-3. Keep containers at the centre of deployment rather than depending entirely on one platform.
+1. Standard model formats use karo.
+2. Training code normal machine par bhi runnable rakho.
+3. Containers use karo.
+4. Completely provider-specific APIs par dependent mat raho.
 
-### Common managed-service mistakes
+**Why open-source tools first?**
 
-- Starting with a managed service for a basic student project and learning only its console instead of the underlying concepts.
-- Never checking the cloud bill.
-- Assuming managed endpoints are free when idle. They may continue charging.
-- Writing pipeline code that only one provider can execute.
-- Assuming managed services automatically monitor model quality. You still need to define what model degradation means.
+MLflow, FastAPI aur Docker samajhne se pata chalta hai ki managed services internally kya kaam kar rahi hain.
 
-## 11. Lecture 15 — Final summary
+### L15 — 2-mark quick revision
 
-1. Cloud rents a machine, a platform or a model service.
-2. Renting is cheap to start but can become expensive if unused resources keep running.
-3. Free hosting can be sufficient for student projects.
-4. Use `0.0.0.0` and `$PORT` for hosted services.
-5. Managed ML services provide training, registry, endpoints, monitoring and access control.
-6. Managed services provide convenience but reduce portability and control.
-7. Vendor lock-in can be reduced using standard model formats, portable training code and containers.
-
-**One-line memory trick:** Rent the computer, not the ability to move.
+- Cloud: Computing resources rented from a provider.
+- Uptime: Service availability.
+- Elasticity: Resources adjust according to demand.
+- IaaS: Rent machine, manage most setup yourself.
+- PaaS: Provide code, platform manages infrastructure.
+- Model Service: Provider manages model serving.
+- Vendor lock-in: Difficulty moving from one provider to another.
+- Cold start: First request takes longer after sleeping service wakes up.
 
 ---
 
-# LECTURE 17 — DOCKER I: THE TIFFIN THAT WORKS IN ANY KITCHEN
+# LECTURE 17 — DOCKER FUNDAMENTALS
 
-## 1. Why do we need Docker?
+## 1. Docker ki zarurat kyun hai?
 
-You developed an ML application on your laptop.
+Imagine tumne apne laptop par ML application banayi.
 
-It works perfectly.
+Tumhare system par:
+- Python 3.11
+- scikit-learn 1.9
+- FastAPI
+- Uvicorn
 
-You send it to your friend, but it crashes on their machine.
+Application perfectly chalti hai.
 
-Why?
+Ab friend ko code diya. Uske laptop par Python 3.9 aur different library versions hain.
 
-Because both machines may have different:
+Application crash kar sakti hai.
 
-- Python versions.
-- Installed libraries.
-- Library versions.
-- Operating systems.
-- Environment variables and configurations.
+Is problem ko kehte hain:
 
-This is called the **"It works on my machine" problem.**
+**"It works on my machine" problem.**
 
-### Example
-
-Your project uses:
-
-```text
-Python 3.11
-scikit-learn 1.9
-FastAPI
-Uvicorn
-```
-
-Your friend's machine has Python 3.9 and a different scikit-learn version.
-
-The application may behave differently or fail.
-
-### What is Docker?
+## 2. Docker kya hai?
 
 **Docker is a platform used to package and run applications inside containers.**
 
-A container packages:
+Container ke andar application ke saath required environment bhi package hota hai:
 
-- Application code.
-- Required libraries.
-- Dependencies.
-- Configuration.
-- Required runtime environment.
+- Application code
+- Libraries
+- Dependencies
+- Configuration
+- Runtime environment
 
-This makes the application behave consistently across different machines.
+Isse application different machines par consistently run kar sakti hai.
 
 ### Tiffin analogy
 
-Imagine packing food in a tiffin.
+Ghar par tiffin pack karke college le jaate ho. College ki kitchen mein dobara food prepare karne ki zarurat nahi.
 
-You pack the food at home and take the tiffin to college. You don't need the college kitchen to prepare the same food again.
+Similarly Docker container application aur required environment saath lekar chalta hai.
 
-Similarly, a Docker container carries the application and its required environment.
+## 3. Container vs Virtual Machine
 
-The host machine mainly provides the operating system kernel and resources.
+Dono isolation provide karte hain, lekin architecture different hai.
 
----
+### Virtual Machine
 
-## 2. Container vs Virtual Machine
-
-Both containers and virtual machines help isolate applications, but their architecture is different.
-
-### Virtual Machine (VM)
-
-A virtual machine runs a complete guest operating system on virtualized hardware.
-
-Typical structure:
+VM apna complete guest operating system run karti hai.
 
 ```text
 Physical Hardware
-       |
-Host Operating System
-       |
+       ↓
+Host OS
+       ↓
 Hypervisor
-       |
-Guest Operating System
-       |
+       ↓
+Guest OS
+       ↓
 Application + Libraries
 ```
 
-Every VM has its own guest OS, which creates extra overhead.
-
 ### Container
 
-A container shares the host operating system kernel.
+Container host operating system ka kernel share karta hai.
 
 ```text
 Physical Hardware
-       |
-Host Operating System
-       |
+       ↓
+Host OS
+       ↓
 Docker Engine
-       |
+       ↓
 Container 1     Container 2
    App             App
-   Libraries       Libraries
+ Libraries       Libraries
 ```
 
 ### Comparison
 
-| Feature | Virtual Machine | Container |
-|---|---|---|
-| OS | Separate guest OS | Shares host kernel |
-| Size | Generally larger | Generally lightweight |
-| Startup | Usually slower | Usually faster |
-| Resource overhead | Higher | Lower |
-| Isolation | Virtualized machine | Process/container isolation |
-| Portability | Yes | Yes |
+| VM | Container |
+|---|---|
+| Separate guest OS | Shares host kernel |
+| Generally larger | Generally lightweight |
+| Usually slower startup | Usually faster startup |
+| Higher overhead | Lower overhead |
+| Virtualized machine isolation | Process/container isolation |
 
-**Important exam point:** A container is not a complete mini-VM. It shares the host OS kernel.
+**Exam line:** A container is not a complete mini-VM because it shares the host operating system kernel.
 
----
+## 4. Docker Architecture
 
-## 3. Docker Architecture
-
-Docker has three important components.
+Docker ke 3 main components:
 
 ### A. Docker Client
 
-The user interacts with Docker using commands.
-
-Example:
+User Docker commands deta hai.
 
 ```bash
 docker build
@@ -465,103 +386,57 @@ docker run
 docker pull
 ```
 
-The client sends instructions to the Docker daemon.
+Client commands Docker daemon ko send karta hai.
 
 ### B. Docker Daemon
 
-The Docker daemon performs the actual Docker operations.
+Actual Docker operations perform karta hai.
 
-It manages:
-
-- Images.
-- Containers.
-- Networks.
-- Volumes.
+Manages:
+- Images
+- Containers
+- Networks
+- Volumes
 
 ### C. Docker Registry
 
-A registry stores and distributes Docker images.
+Docker images store aur distribute karta hai.
 
 Example: Docker Hub.
 
-### Architecture
+**Memory trick:**
+- Client = Commands deta hai.
+- Daemon = Operations karta hai.
+- Registry = Images store karti hai.
 
-```text
-User
-  |
-  v
-Docker Client
-  |
-  v
-Docker Daemon
-  |
-  |------ Builds Images
-  |
-  |------ Runs Containers
-  |
-  |------ Manages Networks
-  |
-  |------ Manages Volumes
-
-Docker Registry / Docker Hub
-  |
-  |------ Stores Images
-  |------ Shares Images
-```
-
-**Remember:** Client gives commands, daemon performs operations, registry stores images.
-
----
-
-## 4. Image vs Container
-
-These are two of the most important Docker terms.
+## 5. Image vs Container
 
 ### Docker Image
 
 **An image is a saved, read-only template used to create containers.**
 
-It contains application code and the environment required to run it.
-
 ### Docker Container
 
 **A container is a running instance of a Docker image.**
 
-### Tiffin analogy
+Analogy:
+- Image = Recipe
+- Container = Recipe se bana hua meal
 
-- Image = Recipe.
-- Container = Prepared meal using that recipe.
-
-One image can create multiple containers.
-
-```text
-             Docker Image
-                  |
-        ---------------------
-        |         |         |
-        v         v         v
-    Container  Container  Container
-        1         2         3
-```
-
-### Difference
+One image se multiple containers create ho sakte hain.
 
 | Image | Container |
 |---|---|
 | Template | Running instance |
-| Read-only image layers | Has writable container layer |
-| Used to create containers | Runs the application |
-| Can be stored in registry | Runs on Docker Engine |
+| Read-only layers | Has writable layer |
+| Creates containers | Runs application |
+| Stored in registry | Runs on Docker Engine |
 
----
+## 6. Docker Image Layers and Caching
 
-## 5. Docker Image Layers
+Docker image multiple layers se milkar banti hai.
 
-A Docker image is made up of multiple layers.
-
-Each instruction in a Dockerfile generally creates a layer or contributes to the image's build process.
-
-Example:
+Example Dockerfile:
 
 ```dockerfile
 FROM python:3.11-slim
@@ -571,37 +446,34 @@ RUN pip install -r requirements.txt
 COPY . .
 ```
 
-Conceptual layer flow:
+Conceptual layers:
 
 ```text
-Layer 1: Python base image
-       |
-Layer 2: Working directory
-       |
-Layer 3: requirements.txt
-       |
-Layer 4: Installed dependencies
-       |
-Layer 5: Application code
+Python base image
+       ↓
+Working directory
+       ↓
+requirements.txt
+       ↓
+Installed dependencies
+       ↓
+Application code
 ```
 
-### What is Docker layer caching?
+### Docker Layer Caching
 
-Docker can reuse unchanged layers during a rebuild.
+Docker unchanged layers ko reuse kar sakta hai.
 
 Example:
+1. First build mein dependencies install hui.
+2. Tum sirf app.py change karte ho.
+3. Dobara image build karte ho.
+4. Docker dependency layer reuse kar leta hai.
+5. Sirf changed application-code layer process hoti hai.
 
-1. First build installs all Python dependencies.
-2. You modify only `app.py`.
-3. You rebuild the image.
-4. Docker reuses the dependency-installation layer.
-5. Only the changed application-code layer needs to be rebuilt.
+Time save hota hai.
 
-This saves time.
-
-### Best practice: Copy less-changing files first
-
-Correct order:
+### Best practice
 
 ```dockerfile
 COPY requirements.txt .
@@ -609,39 +481,24 @@ RUN pip install -r requirements.txt
 COPY . .
 ```
 
-Why?
+Dependencies pehle copy/install karo, application code baad mein.
 
-- Dependencies usually change less frequently.
-- Application code changes more frequently.
-- Keeping dependency installation before application code helps Docker reuse cached layers.
+Reason: Dependencies generally kam frequently change hoti hain.
 
-**Exam line:** Docker layer caching avoids rebuilding unchanged layers and reduces image build time.
-
----
-
-## 6. What is a Dockerfile?
+## 7. Dockerfile
 
 **A Dockerfile is a text file containing instructions to build a Docker image.**
 
-It tells Docker:
-
-- Which base image to use.
-- Where to work.
-- Which files to copy.
-- Which dependencies to install.
-- Which port the application uses.
-- Which command starts the application.
-
-### Important Dockerfile instructions
+Important instructions:
 
 | Instruction | Meaning |
 |---|---|
-| `FROM` | Select base image |
-| `WORKDIR` | Set working directory |
-| `COPY` | Copy files into image |
-| `RUN` | Execute command during image build |
-| `EXPOSE` | Document intended container port |
-| `CMD` | Default command when container starts |
+| FROM | Select base image |
+| WORKDIR | Set working directory |
+| COPY | Copy files |
+| RUN | Execute command during image build |
+| EXPOSE | Document intended container port |
+| CMD | Default startup command |
 
 ### Example Dockerfile
 
@@ -661,105 +518,45 @@ EXPOSE 8000
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-### Explanation line by line
+Easy explanation:
 
-**1. FROM**
+- `FROM`: Python base image select.
+- `WORKDIR`: Container ke andar `/app` directory.
+- `COPY`: Files image mein copy.
+- `RUN`: Build time par dependencies install.
+- `EXPOSE`: Application ka intended port document.
+- `CMD`: Container start hone par application run.
 
-```dockerfile
-FROM python:3.11-slim
-```
+**Important difference:**
+- RUN = Image build ke time execute.
+- CMD = Container start hone par default command.
 
-Selects Python 3.11 slim as the base image.
+### EXPOSE vs -p
 
-**2. WORKDIR**
+- `EXPOSE 8000`: Intended container port document karta hai.
+- `-p 8000:8000`: Host port ko container port se map/publish karta hai.
 
-```dockerfile
-WORKDIR /app
-```
+EXPOSE alone port ko host par publish nahi karta.
 
-Sets `/app` as the working directory inside the image.
-
-**3. COPY requirements**
-
-```dockerfile
-COPY requirements.txt .
-```
-
-Copies dependency information into the image.
-
-**4. RUN**
-
-```dockerfile
-RUN pip install --no-cache-dir -r requirements.txt
-```
-
-Installs required Python packages while building the image.
-
-**5. COPY application code**
-
-```dockerfile
-COPY . .
-```
-
-Copies the remaining application files into `/app`.
-
-**6. EXPOSE**
-
-```dockerfile
-EXPOSE 8000
-```
-
-Documents that the application is expected to use port 8000 inside the container.
-
-**Important:** `EXPOSE` alone does not publish the port to the host.
-
-**7. CMD**
-
-```dockerfile
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
-```
-
-Defines the default command that starts the FastAPI application when the container runs.
-
----
-
-## 7. Build a Docker image
-
-Command:
+## 8. Docker Build Command
 
 ```bash
 docker build -t delivery-api:v1 .
 ```
-
-Understand the command:
 
 | Part | Meaning |
 |---|---|
-| `docker build` | Build image |
-| `-t` | Assign image name/tag |
-| `delivery-api` | Image name |
-| `v1` | Image tag |
-| `.` | Current directory is build context |
+| docker build | Build image |
+| -t | Assign image name/tag |
+| delivery-api | Image name |
+| v1 | Image tag |
+| . | Current directory = build context |
 
-### What is build context?
+**Build Context:** Files/directories ka set jise Docker image build karte time access kar sakta hai.
 
-**Build context is the set of files and directories Docker can access during the image build.**
+### .dockerignore
 
-In the command:
-
-```bash
-docker build -t delivery-api:v1 .
-```
-
-The `.` means the current directory is the build context.
-
-Docker can use files from that context when executing `COPY` instructions.
-
-### Important: .dockerignore
-
-A `.dockerignore` file tells Docker which files should be excluded from the build context.
-
-Example:
+Ye batata hai ki build context se kaunse files exclude karne hain.
 
 ```text
 .venv/
@@ -769,36 +566,31 @@ __pycache__/
 data/
 ```
 
-Why ignore these files?
+Benefits:
+- Unnecessary files avoid.
+- Build context smaller.
+- Build faster.
+- Sensitive/unnecessary files include hone ka risk kam.
 
-- `.venv/`: Local virtual environment is unnecessary inside the image.
-- `__pycache__/`: Python cache files are unnecessary.
-- `.git/`: Git history is not needed to run the application.
-- `*.ipynb`: Experiment notebooks are not required for serving.
-- `data/`: Training data should not be included unnecessarily.
+### L17 — 2-mark quick revision
 
-**Important:** `.dockerignore` reduces unnecessary build-context content and helps avoid including large or sensitive files.
-
-### Lecture 17 summary
-
-1. Docker solves the "works on my machine" problem.
-2. A container packages application code and dependencies.
-3. Containers share the host OS kernel; VMs have a guest OS.
-4. An image is a template; a container is its running instance.
-5. Docker uses client, daemon and registry.
-6. Docker images use layers and caching.
-7. Dockerfile defines image-building instructions.
-8. Copy files that change less frequently first.
+- Docker: Packages and runs applications in containers.
+- Image: Read-only template.
+- Container: Running instance of image.
+- Dockerfile: Image build instructions.
+- Docker daemon: Performs Docker operations.
+- Registry: Stores and distributes images.
+- Build context: Files accessible during build.
+- Layer caching: Reuses unchanged layers.
+- Container vs VM: Container shares host kernel; VM has guest OS.
 
 ---
 
-# LECTURE 18 — PACKING OUR OWN TIFFIN: BUILD, RUN, PUSH
+# LECTURE 18 — BUILD, RUN, PUSH
 
-Lecture 17 explained Docker concepts. Lecture 18 applies them to our actual delivery-time prediction service.
+Lecture 17 mein Docker concepts samjhe. Ab actual delivery prediction application ko Docker mein package karenge.
 
-## 1. Project folder structure
-
-The lecture uses a `serve/` folder.
+## 1. Project Structure
 
 ```text
 serve/
@@ -812,44 +604,26 @@ serve/
 └── data/
 ```
 
-Understand every file:
-
-| File/Folder | Purpose |
+| File | Purpose |
 |---|---|
-| `app.py` | FastAPI application |
-| `model.joblib` | Trained ML model |
-| `requirements.txt` | Required Python libraries and versions |
-| `Dockerfile` | Instructions to build Docker image |
-| `.dockerignore` | Files excluded from build context |
-| `data/` | Training data |
+| app.py | FastAPI application |
+| model.joblib | Trained ML model |
+| requirements.txt | Required libraries |
+| Dockerfile | Image build instructions |
+| .dockerignore | Excluded files |
+| data/ | Training data |
 
-**Important concept:** We need the trained model for prediction, but we do not need the complete training dataset inside the serving image.
+**Important:** Prediction ke liye trained model chahiye, complete training dataset usually nahi.
 
-## 2. requirements.txt and dependency pinning
+## 2. Dependency Pinning
 
-The model was trained using a particular version of scikit-learn.
+Suppose model scikit-learn 1.9.0 se train hua tha.
 
-Suppose the training environment used:
+Lekin Docker image mein scikit-learn 1.6.1 install ho gaya.
 
-```text
-scikit-learn==1.9.0
-```
+Model load karte time compatibility warning/error aa sakta hai.
 
-But the container installs:
-
-```text
-scikit-learn==1.6.1
-```
-
-The model may produce an `InconsistentVersionWarning` when loaded.
-
-### Why does this happen?
-
-A model is created and serialized using a particular library version. Loading it under a different version may cause compatibility problems.
-
-### Solution: Pin dependency versions
-
-Example:
+### Solution: Pin versions
 
 ```text
 fastapi==0.116.1
@@ -858,19 +632,14 @@ scikit-learn==1.9.0
 joblib==1.5.1
 ```
 
-These are illustrative versions; use the exact versions required by the project.
-
 **Dependency pinning means specifying exact package versions so that the environment can be reproduced consistently.**
 
 Benefits:
+- Version mismatch kam hota hai.
+- Reproducible builds.
+- Compatibility problems reduce.
 
-- Reduces version mismatch.
-- Makes builds reproducible.
-- Helps avoid unexpected compatibility issues.
-
----
-
-## 3. Actual Dockerfile for the delivery-time service
+## 3. Dockerfile for Delivery API
 
 ```dockerfile
 FROM python:3.11-slim
@@ -888,32 +657,15 @@ EXPOSE 8000
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-### Why is this order important?
+Same order important hai:
 
-First:
+1. Requirements copy.
+2. Dependencies install.
+3. Application code copy.
 
-```dockerfile
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-```
-
-Then:
-
-```dockerfile
-COPY . .
-```
-
-Dependencies are copied and installed before application code.
-
-If only `app.py` changes, Docker can reuse the dependency layer from its cache.
-
-This makes rebuilding faster.
-
----
+Agar sirf app.py change hua toh dependency layer cache se reuse ho sakti hai.
 
 ## 4. .dockerignore
-
-Example:
 
 ```text
 data/
@@ -925,91 +677,50 @@ mlruns/
 *.ipynb
 ```
 
-### Why are these files ignored?
+Why?
+- Training data serving ke liye generally unnecessary.
+- Python cache unnecessary.
+- Local virtual environment unnecessary.
+- Git history unnecessary.
+- MLflow local experiment files unnecessary.
+- Notebooks unnecessary.
 
-| File/Folder | Reason |
-|---|---|
-| `data/` | Training dataset is not needed for serving |
-| `__pycache__/` | Python cache files are unnecessary |
-| `*.pyc` | Compiled Python cache files are unnecessary |
-| `.venv/` | Host virtual environment should not be copied |
-| `.git/` | Git history is unnecessary inside the image |
-| `mlruns/` | Local MLflow experiment data is unnecessary for serving |
-| `*.ipynb` | Notebooks are not required to run the API |
+**model.joblib ko include karna hai**, kyunki API prediction ke liye use karegi.
 
-**Remember:** The model file `model.joblib` must be included because the API needs it to generate predictions.
-
----
-
-## 5. Building the Docker image
-
-Command:
+## 5. Build Docker Image
 
 ```bash
 docker build -t delivery-api:0.1 .
 ```
 
-Explanation:
+Build ke time:
+1. Base Python image use hoti hai.
+2. Working directory set hoti hai.
+3. Requirements copy hote hain.
+4. Dependencies install hoti hain.
+5. Application files copy hoti hain.
 
-- `docker build`: Build an image.
-- `-t`: Assign a tag.
-- `delivery-api`: Image name.
-- `0.1`: Image version/tag.
-- `.`: Current directory is build context.
+First build slow ho sakta hai because dependencies download/install hoti hain.
 
-### What happens during the build?
+Next build mein unchanged layers cache se reuse ho sakti hain.
 
-Docker executes the Dockerfile instructions:
-
-1. Pull/use the base Python image.
-2. Set working directory.
-3. Copy requirements.
-4. Install dependencies.
-5. Copy application files.
-
-The first build may take longer because dependencies need to be downloaded and installed.
-
-### What happens if app.py changes?
-
-When you rebuild:
-
-```bash
-docker build -t delivery-api:0.1 .
-```
-
-Docker can reuse unchanged layers.
-
-The dependency installation layer may show:
-
-```text
-CACHED
-```
-
-Only the changed application-code layer needs to be processed again.
-
-**Exam point:** Docker cache avoids repeating unchanged build steps.
-
----
-
-## 6. Running the Docker container
-
-Command:
+## 6. Run Docker Container
 
 ```bash
 docker run -d -p 8000:8000 --name delivery-api delivery-api:0.1
 ```
 
-Understand the flags:
-
-| Part | Meaning |
+| Flag | Meaning |
 |---|---|
-| `docker run` | Create and start container |
-| `-d` | Run in detached/background mode |
-| `-p 8000:8000` | Map host port 8000 to container port 8000 |
-| `--name delivery-api` | Give container a name |
-| `delivery-api:0.1` | Image used to create container |
+| docker run | Create and start container |
+| -d | Background/detached mode |
+| -p 8000:8000 | Host-to-container port mapping |
+| --name | Container name |
+| delivery-api:0.1 | Image used |
 
-### Port mapping
+### Port Mapping
+
+Format:
 
 ```text
 -p HOST_PORT:CONTAINER_PORT
@@ -1021,24 +732,13 @@ Example:
 -p 8000:8000
 ```
 
-Means requests to host port 8000 are forwarded to container port 8000.
+Host port 8000 ka traffic container port 8000 par forward hoga.
 
-**Difference:**
+**EXPOSE vs -p:**
+- EXPOSE documents intended port.
+- -p actually publishes/maps port.
 
-- `EXPOSE 8000` documents the container's intended port.
-- `-p 8000:8000` publishes/maps the port.
-
-### Check container logs
-
-```bash
-docker logs delivery-api
-```
-
-This helps verify whether the application started correctly or encountered an error.
-
----
-
-## 7. Testing the container
+## 7. Container Testing
 
 ### Health endpoint
 
@@ -1046,7 +746,7 @@ This helps verify whether the application started correctly or encountered an er
 curl http://localhost:8000/health
 ```
 
-Lecture example response:
+Example:
 
 ```json
 {
@@ -1055,13 +755,9 @@ Lecture example response:
 }
 ```
 
-This indicates that the service is responding and the model is loaded.
-
 ### Prediction endpoint
 
-Prediction requires a POST request.
-
-Example:
+Prediction ke liye POST request:
 
 ```bash
 curl -X POST http://localhost:8000/predict \
@@ -1069,7 +765,7 @@ curl -X POST http://localhost:8000/predict \
 -d '{"distance_km":4.2,"prep_time_min":15,"traffic_level":2,"rain":0}'
 ```
 
-Lecture example response:
+Example response:
 
 ```json
 {
@@ -1078,25 +774,13 @@ Lecture example response:
 }
 ```
 
-Another lecture example, using a heavy-rain order, produces an estimate of 69.7 minutes.
+**Common mistake:** Browser mein `/predict` directly open karne par GET request jaati hai, jabki endpoint POST expect karta hai.
 
-**Important:** These are slide examples, not guaranteed predictions from another model.
+Use curl POST or FastAPI `/docs`.
 
-### Common testing mistake
+## 8. Docker Image Naming and Tags
 
-Opening `/predict` directly in the browser address bar sends a GET request.
-
-But our prediction endpoint expects POST.
-
-Use:
-- `curl` with POST.
-- FastAPI `/docs` interface.
-
----
-
-## 8. Docker Image Naming
-
-A complete image name follows this structure:
+Format:
 
 ```text
 registry/username/repository:tag
@@ -1108,18 +792,14 @@ Example:
 docker.io/username/delivery-api:0.1
 ```
 
-| Part | Meaning |
-|---|---|
-| `docker.io` | Registry |
-| `username` | Docker Hub username |
-| `delivery-api` | Repository/image name |
-| `0.1` | Version tag |
+- docker.io = Registry
+- username = Docker Hub username
+- delivery-api = Repository/image name
+- 0.1 = Version tag
 
-### What is a Docker tag?
+### Tag kya hai?
 
-A tag identifies a particular named version of an image.
-
-Example:
+Tag image ka named version identify karta hai.
 
 ```text
 delivery-api:0.1
@@ -1127,21 +807,15 @@ delivery-api:0.2
 delivery-api:1.0
 ```
 
-Using versioned tags makes it easier to identify and distribute the intended image.
-
-### Tag an image
+Tag command:
 
 ```bash
 docker tag delivery-api:0.1 username/delivery-api:0.1
 ```
 
-This adds another name to the same image.
+**Important:** Tagging new image copy create nahi karta. Same image ID ko ek aur name/reference milta hai.
 
-**Important:** Tagging does not create a new copy of the image. It adds another reference/name to the same image ID.
-
----
-
-## 9. Push image to Docker Hub
+## 9. Docker Hub Push and Pull
 
 ### Step 1: Login
 
@@ -1149,133 +823,84 @@ This adds another name to the same image.
 docker login
 ```
 
-This authenticates the user with Docker Hub.
-
 ### Step 2: Push
 
 ```bash
 docker push username/delivery-api:0.1
 ```
 
-This uploads the image to Docker Hub.
+Image registry par upload ho jaati hai. Docker image layers upload karta hai; existing layers reuse ho sakti hain.
 
-### What happens during push?
-
-Docker uploads the image layers to the registry.
-
-If some layers already exist in the registry, Docker can reuse them instead of uploading them again.
-
-At the end, Docker displays a digest, which acts as a content fingerprint for the pushed image.
-
-## 10. Pull image on another machine
-
-On another computer:
+### Step 3: Another machine par pull
 
 ```bash
 docker pull username/delivery-api:0.1
 ```
 
-This downloads the image.
-
-Then run it:
+### Step 4: Run
 
 ```bash
 docker run -d -p 8000:8000 username/delivery-api:0.1
 ```
 
-Test it:
+Same packaged application doosri machine par run ho sakti hai.
 
-```bash
-curl http://localhost:8000/health
-```
-
-This demonstrates the main benefit of Docker: the same packaged application can run on another machine without manually recreating its Python environment.
-
-### Complete Docker workflow
+### Complete workflow
 
 ```text
 Dockerfile + Application
-          |
-          v
-       BUILD
-          |
-          v
+          ↓
+        BUILD
+          ↓
       Docker Image
-          |
-          v
-        RUN
-          |
-          v
-     Test Container
-          |
-          v
-        TAG
-          |
-          v
-       LOGIN
-          |
-          v
-        PUSH
-          |
-          v
-      Docker Hub
-          |
-          v
-        PULL
-          |
-          v
+          ↓
+         RUN
+          ↓
+      Test Container
+          ↓
+         TAG
+          ↓
+        LOGIN
+          ↓
+         PUSH
+          ↓
+       Docker Hub
+          ↓
+         PULL
+          ↓
     Another Machine
 ```
 
----
+**Remember:** Push and pull images, not containers.
 
-## 11. What should stay inside and outside the image?
+## 10. Image ke andar kya hona chahiye?
 
-This is a very important concept.
+### Inside image
+- Application code
+- Required libraries
+- Trained model
+- Runtime files
+- Start command
 
-### What goes inside the Docker image?
+### Outside image
+- Training dataset
+- Passwords and secrets
+- Machine-specific settings
+- Temporary logs and outputs
 
-- Application code.
-- Required libraries.
-- Trained model file.
-- Start command.
-- Required runtime files.
+**Memory trick: Ship the model, not the textbook.**
 
-### What stays outside?
+### Secrets Dockerfile mein kyun nahi?
 
-- Training datasets.
-- Passwords and secrets.
-- Machine-specific settings.
-- Temporary logs and outputs.
-
-### Why not include training data?
-
-The serving application only needs the trained model to generate predictions.
-
-The complete training dataset is usually unnecessary.
-
-Including it can:
-- Increase image size.
-- Increase build and transfer time.
-- Expose unnecessary data.
-
-**Remember:** Ship the model, not the textbook.
-
-### Why should secrets not be placed inside Dockerfile?
-
-Bad example:
+Bad:
 
 ```dockerfile
 ENV DB_PASSWORD=secret123
 ```
 
-Problem:
+Image layers inspect ki ja sakti hain aur secret expose ho sakta hai.
 
-- Image layers can be inspected.
-- Secrets may remain in image history.
-- Anyone who gets access to the image may discover sensitive information.
-
-Better approach: Pass secrets at runtime.
+Better: Runtime par environment variable pass karo.
 
 ```bash
 docker run -d \
@@ -1284,179 +909,136 @@ docker run -d \
 delivery-api:0.1
 ```
 
-For production systems, use a proper secret manager rather than hard-coding sensitive values into commands.
+Production mein proper secret manager use karna better hai.
 
----
-
-## 12. Common Docker errors and solutions
-
-| Error | Possible cause / solution |
-|---|---|
-| Docker daemon not running | Start Docker Desktop or Docker Engine |
-| Port already allocated | Stop/remove old container or use another host port |
-| Container exits immediately | Inspect using `docker logs` |
-| `/predict` fails in browser | Browser sends GET; use POST |
-| Push denied | Check Docker login and image username/name |
-| Dependency warning | Check and pin compatible package versions |
-| Image too large | Use `.dockerignore` and avoid unnecessary files |
-
-### Important Docker commands
+## 11. Important Docker Commands
 
 | Command | Purpose |
 |---|---|
-| `docker build -t name:tag .` | Build image |
-| `docker images` | List images |
-| `docker run -d -p 8000:8000 image` | Run container in background |
-| `docker ps` | Show running containers |
-| `docker logs name` | Show container logs |
-| `docker exec name ls /app` | Run command inside container |
-| `docker tag old new` | Add another image name/tag |
-| `docker login` | Login to registry |
-| `docker push image` | Upload image |
-| `docker pull image` | Download image |
-| `docker rm -f name` | Force remove container |
-| `docker rmi image:tag` | Remove image |
+| docker build -t name:tag . | Build image |
+| docker images | List images |
+| docker run -d -p 8000:8000 image | Run container |
+| docker ps | Running containers |
+| docker logs name | Container logs |
+| docker exec name ls /app | Run command inside container |
+| docker tag old new | Add image tag/name |
+| docker login | Login to registry |
+| docker push image | Upload image |
+| docker pull image | Download image |
+| docker rm -f name | Force remove container |
+| docker rmi image:tag | Remove image |
 
-## 13. Lecture 18 — Final summary
+### Common errors
 
-1. The `serve/` folder contains API, trained model, dependencies and Docker configuration.
-2. Dependency versions should be pinned for reproducibility.
-3. Dockerfile builds the image.
-4. `.dockerignore` excludes unnecessary files.
-5. Docker build uses layers and cache.
-6. `docker run` starts the container and `-p` publishes the port.
-7. The image can be tagged and pushed to Docker Hub.
-8. Another machine can pull and run the same image.
-9. Training data and secrets should stay outside the image.
+- Docker daemon not running → Start Docker Engine/Desktop.
+- Port already allocated → Use another host port or stop old container.
+- Container exits → Check `docker logs`.
+- `/predict` fails in browser → Browser sends GET; use POST.
+- Push denied → Check login and image username.
+- Image too large → Use `.dockerignore`.
+- Dependency warning → Pin compatible versions.
 
-**One-line memory trick:** Build → Run → Test → Tag → Login → Push → Pull.
+### L18 — 2-mark quick revision
+
+- Dependency pinning: Exact library versions specify karna.
+- docker build: Image create karta hai.
+- docker run: Container create/start karta hai.
+- -d: Background mode.
+- -p: Port mapping.
+- docker tag: Adds another image reference.
+- docker push: Upload image.
+- docker pull: Download image.
+- .dockerignore: Excludes unnecessary build-context files.
 
 ---
 
-# LECTURE 19 — WIRING THE BOXES: NETWORKS, VOLUMES, LIFECYCLE
+# LECTURE 19 — NETWORKS, VOLUMES AND LIFECYCLE
 
-Lecture 18 created and pushed one Docker image.
-
-But a real application requires multiple services.
-
-Our delivery-time API may need:
-
-- MLflow server for experiment tracking.
-- Database for storing real orders.
-- Cache for future performance improvements.
-
-Now we need to connect and manage multiple containers.
+Ab humare paas multiple containers hain. Unhe communicate bhi karna hai aur data preserve bhi karna hai.
 
 ## 1. Docker Networking
-
-### What is a Docker Network?
 
 **A Docker network is a private network that allows connected containers to communicate with each other.**
 
 Example:
 
 ```text
-Network: delivery-net
-
-     API Container
-           |
-           | communicates with
-           v
-    MLflow Container
+API Container
+      |
+      | communicates
+      ↓
+MLflow Container
 ```
 
-The API container needs to access the MLflow server.
+API ko MLflow se baat karni hai.
 
-Instead of using its IP address, it can use the MLflow container's name.
-
-Example:
+Address:
 
 ```text
 http://mlflow:5000
 ```
 
-### How does it work?
+### Container name kaise work karta hai?
 
-Docker provides DNS functionality inside the network.
+Docker network ke andar DNS functionality provide karta hai.
 
-DNS (Domain Name System) translates a hostname into the appropriate IP address.
+DNS hostname ko IP address mein resolve karta hai.
 
 ```text
-API container requests:
-
-http://mlflow:5000
-          |
-          v
+API requests http://mlflow:5000
+              ↓
 Docker DNS resolves "mlflow"
-          |
-          v
-Correct container IP is found
-          |
-          v
+              ↓
+Correct container IP found
+              ↓
 Connection established
 ```
 
-### Why use names instead of IP addresses?
+### IP address ke bajaye name kyun?
 
-Container IP addresses may change when containers restart.
+Container restart hone par IP change ho sakta hai. Container name use karne se IP hard-code nahi karna padta.
 
-But the container name remains the same.
+## 2. localhost inside a Container
 
-Therefore, using names is more reliable than hard-coding container IP addresses.
+Ye exam ka bahut important trap hai.
 
-**Important:** Containers outside the network cannot automatically access services through that private network.
+Suppose API container ko MLflow access karna hai.
 
----
-
-## 2. localhost inside a container
-
-This is one of the most important exam concepts.
-
-Suppose the API container needs to access the MLflow server.
-
-Wrong address:
+Wrong:
 
 ```text
 http://localhost:5000
 ```
 
-Correct address:
+Correct:
 
 ```text
 http://mlflow:5000
 ```
 
-### Why?
+Why?
 
-`localhost` always refers to the current container when the request is made from inside that container.
+**localhost always refers to the current container when the request is made from inside that container.**
 
-| Where request is made | Meaning of localhost |
+| Request location | localhost means |
 |---|---|
-| Inside API container | API container itself |
-| Inside MLflow container | MLflow container itself |
-| On host machine | Host machine |
+| API container | API container |
+| MLflow container | MLflow container |
+| Host machine | Host machine |
 
-Therefore, API cannot reach MLflow using `localhost:5000`, because MLflow is running in another container.
+Memory trick: **localhost = myself.**
 
-### Easy memory trick
+Dusre container ko access karne ke liye uska container name use karo.
 
-**localhost = myself.**
+## 3. Create Docker Network
 
-To contact another container, use its container name.
-
----
-
-## 3. Create a Docker Network
-
-### Step 1: Create network
+Step 1:
 
 ```bash
 docker network create delivery-net
 ```
 
-This creates a network named `delivery-net`.
-
-### Step 2: Start MLflow container
+Step 2: MLflow container
 
 ```bash
 docker run -d \
@@ -1470,7 +1052,7 @@ mlflow server \
 --port 5000
 ```
 
-### Step 3: Start API container
+Step 3: API container
 
 ```bash
 docker run -d \
@@ -1480,174 +1062,104 @@ docker run -d \
 gtiiitl/delivery-api:0.1
 ```
 
-Both containers use:
+Dono same network par hain, isliye API MLflow ko `http://mlflow:5000` se access kar sakti hai.
 
-```bash
---network delivery-net
-```
+Important flags:
+- `--name`: Container name.
+- `--network`: Network attach.
+- `-p`: Port mapping.
+- `-d`: Background mode.
 
-Therefore, they are connected to the same network.
+**Security:** Unnecessary ports publish mat karo. Database port ko publicly expose karne ki zarurat usually nahi hoti.
 
-The API can contact MLflow using:
+## 4. Docker Volume — Persistent Storage
 
-```text
-http://mlflow:5000
-```
+### Problem
 
-### Important flags
-
-| Flag | Meaning |
-|---|---|
-| `--name mlflow` | Name of container |
-| `--network delivery-net` | Attach container to network |
-| `-p 5000:5000` | Publish/map port |
-| `-d` | Run in background |
-
-**Remember:** `--name` defines the name other containers can use to contact the container.
-
-### Proving that networking works
-
-From inside the API container:
-
-```bash
-docker exec api python -c "import urllib.request; r=urllib.request.urlopen('http://mlflow:5000/health'); print('status', r.status)"
-```
-
-Lecture example:
-
-```text
-status 200
-```
-
-Now try:
-
-```bash
-docker exec api python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"
-```
-
-This fails because localhost inside API refers to API itself, not MLflow.
-
----
-
-## 4. Common networking mistakes
-
-| Mistake | Explanation | Solution |
-|---|---|---|
-| Using localhost to access another container | localhost means current container | Use container name |
-| Publishing database port unnecessarily | Other machines may be able to reach it | Publish only required ports |
-| Forgetting `--network` | Containers cannot communicate through the intended network | Attach both containers to same network |
-| Hard-coding container IP | IP may change after restart | Use container name |
-
-**Security point:** Do not publish ports that do not need to be accessible from outside. For example, a database usually should not be publicly exposed unnecessarily.
-
----
-
-# 5. Docker Volumes — Persistent Storage
-
-## The problem: Data disappears with the container
-
-Imagine:
-
+Suppose:
 1. MLflow container starts.
-2. You log an experiment run.
-3. The experiment information is stored inside the container's filesystem.
-4. You delete the container.
-5. You create a new MLflow container.
+2. Experiment run log hota hai.
+3. Data container ke writable filesystem layer mein store hota hai.
+4. Container delete kar diya.
+5. New container create kar diya.
 
-What happens?
+Old data kya hoga?
 
-The old experiment data disappears because it was stored in the container's writable filesystem layer.
+**Container ke writable layer mein stored data container delete hone par lost ho jaata hai.**
 
-**Important:** A container's writable layer does not survive container deletion.
-
-### What is a Docker Volume?
+### Docker Volume kya hai?
 
 **A Docker volume is storage managed by Docker that exists independently of a container.**
 
-Even if the container is deleted, the volume and its data remain.
+Container delete ho sakta hai, lekin volume ka data survive kar sakta hai.
 
-### Simple analogy
-
-A container is like a gas stove.
-
-A volume is like a gas cylinder.
-
-You can replace the stove, but the cylinder remains and can be connected to another stove.
+Analogy:
+- Container = Gas stove.
+- Volume = Gas cylinder.
+- Stove replace ho sakta hai, cylinder reuse kar sakte ho.
 
 ```text
-       Container 1
-            |
-            | uses
-            v
-       Docker Volume
-            |
-            | survives deletion
-            v
-       Container 2
-            |
-            | uses same data
-            v
-       Existing Data
+Container 1
+     ↓
+Docker Volume
+     ↓
+Container deleted
+     ↓
+Container 2
+     ↓
+Same existing data
 ```
 
-## 6. Volume vs Bind Mount
-
-Both connect storage to a container, but they work differently.
+## 5. Volume vs Bind Mount
 
 ### Docker Volume
 
-Storage managed by Docker.
-
-Example:
+Docker-managed storage.
 
 ```bash
 -v mlflow-data:/data
 ```
 
-- `mlflow-data` = volume name.
-- `/data` = path inside container.
+- `mlflow-data` = Volume name.
+- `/data` = Path inside container.
 
-**Best use:** Persistent application data such as database files and MLflow tracking data.
+Use: Database files, MLflow tracking data, persistent application data.
 
 ### Bind Mount
 
-Maps a specific folder on the host machine into a container.
-
-Example:
+Host machine ka specific folder container mein map hota hai.
 
 ```bash
 -v ./app:/app
 ```
 
-- `./app` = folder on host machine.
-- `/app` = folder inside container.
+- `./app` = Host folder.
+- `/app` = Container folder.
 
-**Best use:** Development, when you want changes in local code to appear inside the container.
+Use: Development, local code editing.
 
 ### Comparison
 
-| Docker Volume | Bind Mount |
+| Volume | Bind Mount |
 |---|---|
-| Managed by Docker | Uses a host folder/path |
-| Docker manages storage location | User specifies host path |
-| Good for persistent data | Good for development/code editing |
-| Example: database data | Example: source code folder |
+| Managed by Docker | Uses host folder/path |
+| Docker manages location | User specifies host path |
+| Good for persistent application data | Good for development/code editing |
+| mlflow-data:/data | ./app:/app |
 
-**Remember:**
+**Memory trick:**
 - Real application data → Volume.
-- Code editing during development → Bind mount.
+- Development code editing → Bind mount.
 
----
+## 6. Create and Attach Volume
 
-## 7. Create and attach a named volume
-
-### Step 1: Create volume
+Step 1:
 
 ```bash
 docker volume create mlflow-data
 ```
 
-### Step 2: Start MLflow with volume
+Step 2:
 
 ```bash
 docker run -d \
@@ -1662,203 +1174,92 @@ mlflow server \
 --port 5000
 ```
 
-Understand this part:
+Important:
 
 ```bash
 -v mlflow-data:/data
 ```
 
-| Part | Meaning |
-|---|---|
-| `mlflow-data` | Docker volume |
-| `/data` | Mount location inside container |
+MLflow database `/data/mlflow.db` par store hogi, aur `/data` named volume se connected hai.
 
-Now the database is stored at:
-
-```text
-/data/mlflow.db
-```
-
-But the data physically lives in the Docker-managed volume, not in the container's writable layer.
-
-### Why are there four slashes?
+### Four slashes in sqlite URI
 
 ```text
 sqlite:////data/mlflow.db
 ```
 
-The four slashes represent an absolute filesystem path `/data/mlflow.db` after the SQLite URI prefix.
+Ye SQLite URI mein absolute path `/data/mlflow.db` represent karta hai.
 
-This tells MLflow to use the database file inside `/data`.
+## 7. Volume vs Backup
 
-## 8. What happens when we replace the container?
+Volume container delete hone par data preserve karta hai.
 
-Without a volume:
+Lekin volume generally same machine par hota hai.
 
-```text
-Create MLflow container
-        |
-        v
-Log experiments
-        |
-        v
-Delete container
-        |
-        v
-Create new container
-        |
-        v
-Old experiment data is lost
-```
+Agar machine/disk fail ho gayi toh volume bhi lost ho sakta hai.
 
-With a volume:
+**Volume is not a backup.**
 
-```text
-Create MLflow container
-        |
-        v
-Attach mlflow-data volume
-        |
-        v
-Log experiments into volume
-        |
-        v
-Delete container
-        |
-        v
-Create new container
-        |
-        v
-Attach same volume
-        |
-        v
-Old experiment data survives
-```
+Backup separately store karna chahiye.
 
-### Check volume information
+Common mistakes:
+- Important data sirf container mein rakhna.
+- Bind mount se application files hide kar dena.
+- Unused volumes clean na karna.
+- Volume ko backup samajhna.
 
-```bash
-docker volume ls
-```
+## 8. Container Lifecycle
 
-This lists Docker volumes.
-
-### Important warning: Volume is not a backup
-
-A volume survives container deletion, but it is generally stored on the same machine.
-
-If the machine or its disk fails, the volume data may also be lost.
-
-A backup must be stored separately.
-
-### Common volume mistakes
-
-1. Storing important data only inside the container.
-2. Accidentally mounting over application code, causing the expected files to become hidden by an empty host folder.
-3. Never cleaning unused volumes, which can consume disk space.
-4. Assuming a Docker volume is a backup.
-
----
-
-# 9. Container Lifecycle and Management
-
-Now we have multiple containers, networks and volumes.
-
-We need to manage containers properly.
-
-The important Docker management commands are:
-
-- `ps`
-- `logs`
-- `exec`
-- `stop`
-- `start`
-- `rm`
-- `prune`
-
-## A. docker ps — Check running containers
+### A. docker ps
 
 ```bash
 docker ps
 ```
 
-Shows currently running containers.
+Only running containers.
 
-Example:
-
-```text
-NAME      IMAGE                       STATUS
-mlflow    ghcr.io/mlflow/mlflow       Up
-api       delivery-api:0.1            Up
-```
-
-### Show all containers
+### B. docker ps -a
 
 ```bash
 docker ps -a
 ```
 
-Difference:
+Running + stopped containers.
 
-| Command | What it shows |
-|---|---|
-| `docker ps` | Only running containers |
-| `docker ps -a` | Running and stopped containers |
+**Exam trap:** Crashed container `docker ps` mein nahi dikhega, lekin `docker ps -a` mein dikhega.
 
-**Exam trap:** If a container has crashed or exited, it may not appear in `docker ps`, but it will appear in `docker ps -a`.
-
-## B. docker stop — Stop a container
+### C. docker stop
 
 ```bash
 docker stop api
 ```
 
-Stops the running container.
+Container stop hota hai, delete nahi.
 
-But the container is not deleted.
-
-## C. docker start — Start an existing container
+### D. docker start
 
 ```bash
 docker start api
 ```
 
-Starts the same existing stopped container again.
+Same existing stopped container start hota hai.
 
-### stop vs start
+**stop vs start:** Stop stops; start starts the same existing container. Dono delete nahi karte.
 
-- `stop` stops the container.
-- `start` starts that same container again.
-- Neither command deletes the container.
+### E. Exited (0) vs Exited (1)
 
-## D. Exited (0) vs Exited (1)
-
-When a container stops, its status may look like:
-
-```text
-Exited (0)
-```
-
-or:
-
-```text
-Exited (1)
-```
-
-| Exit code | Meaning |
+| Exit Code | Meaning |
 |---|---|
-| `Exited (0)` | Clean/successful exit |
-| `Exited (1)` | Error or unsuccessful exit |
+| Exited (0) | Successful/clean exit |
+| Exited (1) | Error/unsuccessful exit |
 
-An exit code helps identify whether the process finished normally or encountered a problem.
-
-## E. docker logs — Read container logs
+### F. docker logs
 
 ```bash
 docker logs api
 ```
 
-Displays output and error messages generated by the container.
+Container ke output/error messages show karta hai.
 
 Example:
 
@@ -1866,136 +1267,85 @@ Example:
 ModuleNotFoundError: No module named 'fastapi'
 ```
 
-This tells us that the FastAPI dependency is missing.
+Isse pata chalta hai dependency missing hai.
 
-**Logs are like the diary of a container.**
+Logs = Container ki diary.
 
-### Why check logs before rebuilding?
-
-If a container crashes, the logs may contain the exact error.
-
-If you immediately delete or rebuild it, you may lose useful evidence for debugging.
-
-## F. docker exec — Execute command inside a running container
-
-Example:
+### G. docker exec
 
 ```bash
 docker exec api ls /app
 ```
 
-This runs `ls /app` inside the API container.
+Running container ke andar command execute karta hai.
 
-To open an interactive shell:
+Interactive shell:
 
 ```bash
 docker exec -it api sh
 ```
 
 Uses:
+- Files inspect.
+- Debugging.
+- Database location check.
+- Container ke andar commands run.
 
-- Inspect files.
-- Check database location.
-- Debug the application.
-- Run commands inside a container.
-
-## G. docker rm — Delete a container
+### H. docker rm
 
 ```bash
 docker rm api
 ```
 
-Removes a stopped container.
+Stopped container delete karta hai.
 
-To forcefully remove a running container:
+Forcefully:
 
 ```bash
 docker rm -f api
 ```
 
-**Important:** Removing a container deletes the container itself. Data stored only inside its writable layer is also lost.
+Container ke writable layer ka data delete ho sakta hai. Separately attached named volume survive karta hai, jab tak volume separately remove na ho.
 
-A separately attached named volume survives unless that volume is separately removed.
-
-## H. docker system df — Check Docker disk usage
+### I. docker system df
 
 ```bash
 docker system df
 ```
 
-Shows the disk space used by:
+Docker images, containers, volumes aur build cache ka disk usage show karta hai.
 
-1. Images.
-2. Containers.
-3. Local volumes.
-4. Build cache.
-
-Example from the lecture:
-
-| Type | Example size |
-|---|---:|
-| Images | 1.903 GB |
-| Containers | 1.962 MB |
-| Local volumes | 1.745 MB |
-| Build cache | 1.238 GB |
-
-The example demonstrates that images and build cache can consume much more space than containers.
-
-## I. docker container prune — Remove stopped containers
+### J. docker container prune
 
 ```bash
 docker container prune
 ```
 
-Removes all stopped containers.
-
-To skip the confirmation prompt:
+All stopped containers remove karta hai.
 
 ```bash
 docker container prune -f
 ```
 
-**Warning:** This command removes every stopped container, not just the one you created.
+Confirmation prompt skip karta hai.
 
-On a shared machine, it may remove a teammate's stopped containers too.
+**Warning:** Shared machine par teammates ke stopped containers bhi delete ho sakte hain.
 
----
+## 9. Crashed Container ko Debug kaise karein?
 
-## 10. Important command comparison
-
-| Command | Meaning |
-|---|---|
-| `docker ps` | List running containers |
-| `docker ps -a` | List all containers |
-| `docker logs name` | Read container logs |
-| `docker exec name command` | Run command inside container |
-| `docker stop name` | Stop container |
-| `docker start name` | Start existing container |
-| `docker rm name` | Remove stopped container |
-| `docker rm -f name` | Forcefully remove container |
-| `docker system df` | Check Docker disk usage |
-| `docker container prune` | Remove all stopped containers |
-| `docker volume ls` | List Docker volumes |
-
-## 11. How to debug a crashed container
-
-Suppose a teammate's container shows:
+Suppose container:
 
 ```text
-Exited (1) 2 minutes ago
+Exited (1)
 ```
 
-They want to immediately run:
+Teammate directly `docker rm -f api` run karna chahta hai.
 
-```bash
-docker rm -f api
-```
+Ye first step nahi hona chahiye.
 
-That is not the correct first step.
+Correct process:
 
-First inspect:
-
-### Step 1: Read logs
+### Step 1: Logs check karo
 
 ```bash
 docker logs api
@@ -2005,386 +1355,80 @@ Look for:
 - Missing dependencies.
 - Invalid configuration.
 - Application exceptions.
-- Port or startup errors.
+- Port/startup errors.
 
-### Step 2: Check container status
+### Step 2: Status check karo
 
 ```bash
 docker ps -a
 ```
 
-Confirm:
-- Container name.
-- Exit status.
-- Exit code.
-- Whether it is still stopped.
+Container name, exit status aur exit code check karo.
 
-Then fix the root cause before rebuilding or recreating the container.
+### Step 3: Root cause fix karo
+
+Error fix karne ke baad container recreate/rebuild karo.
 
 **Exam line:** Always inspect logs before removing or rebuilding a failed container.
 
-## 12. Common lifecycle mistakes
+### Important lifecycle differences
 
-1. Restarting a crashed container without checking logs.
-2. Running `docker rm -f` immediately and deleting debugging evidence.
-3. Confusing `stop` with `rm`.
-4. Running `prune` casually on a shared machine.
-
-### Difference between stop, rm and prune
-
-| Command | Effect |
+| Command | Meaning |
 |---|---|
-| `stop` | Stops one container but keeps it |
-| `rm` | Deletes a container |
-| `prune` | Deletes all stopped containers |
+| stop | Stops one container, keeps it |
+| start | Starts existing stopped container |
+| rm | Deletes container |
+| prune | Deletes all stopped containers |
+| logs | Reads output/errors |
+| exec | Runs command inside container |
+| ps | Running containers |
+| ps -a | All containers |
+
+### L19 — 2-mark quick revision
+
+- Docker Network: Container communication.
+- localhost: Current container.
+- Container name: Used to access another container.
+- Volume: Persistent Docker-managed storage.
+- Bind mount: Host folder mapped into container.
+- docker ps: Running containers.
+- docker ps -a: All containers.
+- docker logs: Debugging output.
+- docker exec: Command inside running container.
+- Exited (0): Successful exit.
+- Exited (1): Error exit.
+- Volume is not backup.
 
 ---
 
-## 13. Complete Lecture 19 architecture
+# LECTURE 20 — DOCKER COMPOSE
 
-```text
-                    HOST MACHINE
-                         |
-                  Docker Network
-                   delivery-net
-                         |
-               ---------------------
-               |                   |
-               v                   v
-          API Container       MLflow Container
-               |                   |
-          Port 8000             Port 5000
-               |                   |
-               |---- mlflow:5000 ->|
-                                   |
-                              /data/mlflow.db
-                                   |
-                                   v
-                             Docker Volume
-                              mlflow-data
-```
+## 1. Docker Compose kya hai?
 
-### What is happening?
+Abhi tak hum manually individual containers run kar rahe the.
 
-1. API and MLflow containers are connected to the same Docker network.
-2. API contacts MLflow using the name `mlflow`.
-3. MLflow stores tracking data in `/data/mlflow.db`.
-4. `/data` is connected to a named Docker volume.
-5. The volume preserves data when the MLflow container is deleted.
-6. Docker lifecycle commands help inspect, debug and manage both containers.
-
-## 14. Lecture 19 — Final summary
-
-1. Containers on the same Docker network communicate using container names.
-2. `localhost` inside a container refers to that same container.
-3. Data stored only in a container's writable layer is lost when the container is deleted.
-4. Volumes preserve data independently of containers.
-5. Bind mounts map host folders into containers and are useful during development.
-6. `docker ps` lists running containers; `docker ps -a` lists all containers.
-7. `docker logs` helps identify why a container failed.
-8. `docker exec` runs commands inside a running container.
-9. `docker stop` keeps the container; `docker rm` deletes it.
-10. `docker container prune` deletes all stopped containers.
-
-**One-line memory trick:** Wire it, keep its data, and read its diary.
-
----
-
-# FINAL COMPARISON — ALL FOUR LECTURES
-
-| Lecture | Main topic | Main problem solved |
-|---|---|---|
-| L15 | Cloud deployment | Application should be accessible online |
-| L17 | Docker fundamentals | Application should run consistently on different machines |
-| L18 | Docker build, run and push | Package and distribute the application |
-| L19 | Networks, volumes and lifecycle | Connect containers, preserve data and manage services |
-
-## How all four lectures connect
-
-```text
-LECTURE 15 — CLOUD
-Deploy application on a public host
-             |
-             v
-LECTURE 17 — DOCKER FUNDAMENTALS
-Understand images, containers and Dockerfiles
-             |
-             v
-LECTURE 18 — BUILD, RUN, PUSH
-Build image and publish it to Docker Hub
-             |
-             v
-LECTURE 19 — NETWORKS, VOLUMES, LIFECYCLE
-Connect API and MLflow containers
-Preserve MLflow data using volumes
-Manage containers using Docker commands
-```
-
----
-
-# LAST-MINUTE EXAM REVISION SHEET
-
-## Lecture 15 — Must remember
-
-- Cloud = somebody else's professionally maintained computer.
-- Three levels: Machine, Platform, Model Service.
-- Machine = most control and most work.
-- Platform = push code, platform builds and runs it.
-- Model Service = push model, provider serves it.
-- Uptime = service availability.
-- Elasticity = resources adjust according to demand.
-- Free deployment options in lecture: Hugging Face Spaces and Render.
-- Host needs `requirements.txt` and a start command.
-- Start command:
-
-```bash
-uvicorn app:app --host 0.0.0.0 --port $PORT
-```
-
-- `0.0.0.0` = listen on all interfaces.
-- `$PORT` = host-assigned port.
-- `/health` = health check.
-- Vendor lock-in = difficulty/cost of moving away from provider.
-- Managed ML examples: Vertex AI, SageMaker, Azure ML.
-
-## Lecture 17 — Must remember
-
-- Docker solves "works on my machine".
-- Container = application + dependencies + runtime environment.
-- Container shares host OS kernel.
-- VM has its own guest OS.
-- Image = read-only template.
-- Container = running image instance.
-- Docker Client sends commands.
-- Docker Daemon performs operations.
-- Docker Registry stores images.
-- Dockerfile builds image.
-- `FROM` = base image.
-- `WORKDIR` = working directory.
-- `COPY` = copy files.
-- `RUN` = build-time command.
-- `EXPOSE` = documents intended port.
-- `CMD` = default startup command.
-- Layer caching reuses unchanged layers.
-- Copy less-changing files before frequently changing files.
-
-## Lecture 18 — Must remember
-
-- `requirements.txt` = dependencies.
-- Pin versions using `==`.
-- `.dockerignore` = exclude unnecessary files from build context.
-- Build:
-
-```bash
-docker build -t delivery-api:0.1 .
-```
-
-- Run:
-
-```bash
-docker run -d -p 8000:8000 --name delivery-api delivery-api:0.1
-```
-
-- `-d` = background.
-- `-p` = host-to-container port mapping.
-- `docker logs` = inspect output/errors.
-- `docker tag` = add another image name.
-- `docker login` = authenticate.
-- `docker push` = upload image.
-- `docker pull` = download image.
-- Ship model, not training dataset.
-- Never bake secrets into Dockerfile.
-
-## Lecture 19 — Must remember
-
-- Network = communication between containers.
-- Same network = containers can reach each other by name.
-- `http://mlflow:5000` = correct container-to-container address.
-- `localhost` = current container.
-- Volume = persistent Docker-managed storage.
-- Bind mount = host folder mapped into container.
-- `-v mlflow-data:/data` = named volume mounted at `/data`.
-- `docker ps` = running containers.
-- `docker ps -a` = all containers.
-- `docker logs` = debugging.
-- `docker exec` = command inside container.
-- `docker stop` = stop but keep.
-- `docker start` = restart existing container.
-- `docker rm` = delete.
-- `Exited (0)` = clean exit.
-- `Exited (1)` = error exit.
-- `docker system df` = disk usage.
-- `docker container prune` = remove all stopped containers.
-
----
-
-# IMPORTANT EXAM DIFFERENCES
-
-| Comparison | Correct distinction |
-|---|---|
-| Machine vs Platform | Machine requires more manual setup; platform manages much of it |
-| Platform vs Model Service | Platform runs application code; model service manages model serving |
-| Container vs VM | Container shares host kernel; VM has guest OS |
-| Image vs Container | Image is template; container is running instance |
-| RUN vs CMD | RUN executes during build; CMD runs when container starts |
-| EXPOSE vs -p | EXPOSE documents port; `-p` publishes port |
-| Build vs Run | Build creates image; run creates/starts container |
-| Tag vs Push | Tag adds image reference; push uploads image |
-| Volume vs Bind Mount | Docker-managed storage vs host-folder mapping |
-| localhost vs Container Name | localhost is current container; name identifies another container |
-| stop vs rm | stop keeps container; rm deletes it |
-| ps vs ps -a | running only vs all containers |
-| logs vs exec | logs inspect output; exec runs command inside container |
-| Volume vs Backup | Volume persists locally; backup should be stored separately |
-
----
-
-# HIGH-VALUE COMMANDS TO MEMORISE
-
-## Cloud deployment
-
-```bash
-uvicorn app:app --host 0.0.0.0 --port $PORT
-```
-
-## Docker build and run
-
-```bash
-docker build -t delivery-api:0.1 .
-
-docker run -d -p 8000:8000 --name api delivery-api:0.1
-```
-
-## Docker Hub
-
-```bash
-docker tag delivery-api:0.1 username/delivery-api:0.1
-
-docker login
-
-docker push username/delivery-api:0.1
-
-docker pull username/delivery-api:0.1
-```
-
-## Docker networking
-
-```bash
-docker network create delivery-net
-```
-
-```bash
-docker run -d --name mlflow --network delivery-net -p 5000:5000 IMAGE
-```
-
-```bash
-docker run -d --name api --network delivery-net -p 8000:8000 IMAGE
-```
-
-Container-to-container URL:
-
-```text
-http://mlflow:5000
-```
-
-## Docker volumes
-
-```bash
-docker volume create mlflow-data
-```
-
-```bash
-docker run -d --name mlflow -v mlflow-data:/data IMAGE
-```
-
-## Container management
-
-```bash
-docker ps
-docker ps -a
-docker logs api
-docker exec -it api sh
-docker stop api
-docker start api
-docker rm api
-docker system df
-docker container prune
-docker volume ls
-```
-
----
-
-# Final memory map
-
-Remember these four sentences:
-
-1. **L15:** Cloud gives our application a publicly accessible place to run.
-2. **L17:** Docker packages our application so it works consistently across machines.
-3. **L18:** We build, run, tag, push and pull the Docker image.
-4. **L19:** We connect containers using networks, preserve data using volumes, and manage containers using lifecycle commands.
-
-If you understand these four lectures as one continuous deployment journey, you can answer both conceptual and scenario-based questions much more easily.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# SCSE3040 — Machine Learning Operations
-# Complete Revision Notes: Lecture 20, 21, 22 & 23
-
-> **Goal:** Ek baar properly padhne ke baad concepts, architecture, commands aur exam scenarios clearly samajh aa jaayein.
-
----
-
-# LECTURE 20 — The Whole Stack, One Command
-
-## 1. What is Docker Compose?
-
-Earlier, we used Docker to run individual containers. But an ML application may require multiple containers, such as:
+Real application mein multiple services ho sakti hain:
 
 1. FastAPI — Prediction API.
-2. MLflow — Experiment tracking server.
+2. MLflow — Experiment tracking.
 
-Manually running each container requires multiple commands and configurations.
+Har container ko manually start/configure karna inconvenient hai.
 
-**Docker Compose** allows us to define and manage multiple containers, networks and volumes using a single YAML file.
+**Docker Compose allows us to define and manage multiple containers, networks and volumes using a single YAML file.**
 
-### Analogy
-
-Imagine a restaurant with a kitchen and billing counter. Instead of opening each department manually, the manager gives one instruction: "Start the restaurant."
-
-Docker Compose works similarly.
-
-**Main configuration file:**
+Main file:
 
 ```text
 compose.yaml
 ```
 
-## 2. Important Components of Compose File
+Analogy: Restaurant mein kitchen aur billing counter ko individually start karne ke bajaye manager ek instruction deta hai: "Start the restaurant."
+
+## 2. Compose File ke Components
 
 ### A. Services
 
-A service represents an application component/container.
+Service application component ko represent karti hai.
 
 ```yaml
 services:
@@ -2395,24 +1439,22 @@ services:
     image: ghcr.io/mlflow/mlflow:v3.15.1
 ```
 
-Here, `api` and `mlflow` are two services.
+Yahan api aur mlflow two services hain.
 
-**Important:** A service name automatically becomes its hostname inside the Compose network.
+**Important:** Service name automatically Compose network ke andar hostname ban jaata hai.
 
-Example:
+API MLflow ko access kar sakti hai:
 
 ```text
 http://mlflow:5000
 ```
 
-The API can access the MLflow service using its service name.
-
-### B. Image vs Build
+### B. image vs build
 
 | image | build |
 |---|---|
-| Uses an existing image. | Builds an image using a Dockerfile. |
-| Image may be local or pulled from a registry. | Requires source/build context. |
+| Existing image use karta hai | Dockerfile se image build karta hai |
+| Local ya registry image | Source/build context required |
 
 Example:
 
@@ -2432,90 +1474,70 @@ services:
 
 ### C. Ports
 
-Maps the host machine's port to the container's port.
-
 ```yaml
 ports:
   - "8000:8000"
 ```
 
-Format:
-
-`HOST_PORT:CONTAINER_PORT`
-
-Host port 8000 forwards traffic to container port 8000.
+Format: `HOST_PORT:CONTAINER_PORT`
 
 ### D. Volumes
-
-Volumes provide persistent storage.
 
 ```yaml
 volumes:
   - mlflow-data:/data
 ```
 
-Data stored in the volume can survive container replacement.
+Persistent storage provide karta hai.
 
-## 3. Important Docker Compose Commands
+## 3. Important Compose Commands
 
 | Command | Purpose |
 |---|---|
-| `docker compose up -d` | Starts the complete stack in background. |
-| `docker compose ps` | Shows service/container status. |
-| `docker compose logs` | Displays service logs. |
-| `docker compose exec api bash` | Executes a command inside API container. |
-| `docker compose down` | Removes containers and network. |
-| `docker compose down -v` | Also removes named volumes. |
+| docker compose up -d | Complete stack background mein start |
+| docker compose ps | Service/container status |
+| docker compose logs | Service logs |
+| docker compose exec api bash | API container ke andar command |
+| docker compose down | Containers and network remove |
+| docker compose down -v | Named volumes bhi remove |
 
-**Important exam trap:**
+**Most important exam trap:**
 
 - `docker compose down` → Named volumes normally survive.
-- `docker compose down -v` → Named volumes are also deleted, causing persistent data loss.
+- `docker compose down -v` → Named volumes bhi delete ho jaate hain.
 
-## 4. Docker Compose Networking
+## 4. Compose Networking
 
-Docker Compose automatically creates a shared network for its services.
+Compose automatically services ke liye shared network create karta hai.
 
-Example:
-
-```text
-API Container → MLflow Container
-```
-
-API accesses MLflow using:
+API access karegi:
 
 ```text
 http://mlflow:5000
 ```
 
-### Why not localhost?
+`localhost` use nahi karna because localhost current container ko refer karta hai.
 
-Inside a container, `localhost` means the current container itself.
+Containers same network par service names use karke communicate kar sakte hain. Host par port publish karna zaroori nahi, agar service sirf internal communication ke liye hai.
 
-| Address | Meaning |
-|---|---|
-| localhost | Current container |
-| mlflow | MLflow service |
-| api | API service |
-
-Containers on the same network can communicate using service names without publishing ports to the host.
-
-**Exam statement:** Publish only the ports that need to be accessed from outside the Docker network.
+**Security:** Sirf required ports publish karo.
 
 ## 5. Started vs Ready
 
-Suppose API depends on MLflow.
+Suppose API ko MLflow ki zarurat hai.
 
-MLflow container starts, but its application is still loading the database.
+MLflow container start ho gaya, lekin application database load kar rahi hai.
 
-If API sends a request immediately, it may fail.
+API immediately request bhejti hai toh fail ho sakti hai.
 
-- **Started:** Container process has started.
-- **Ready/Healthy:** Application is ready to handle requests.
+Difference:
 
-### Solution: Health Check
+- **Started:** Container process start ho gaya.
+- **Ready/Healthy:** Application request handle karne ke liye ready hai.
 
-A health check periodically checks whether an application is healthy.
+### Health Check
+
+Health check periodically verify karta hai ki application healthy hai.
 
 Example:
 
@@ -2525,15 +1547,13 @@ depends_on:
     condition: service_healthy
 ```
 
-This makes API wait for MLflow to become healthy.
+API ko MLflow healthy hone tak wait karna chahiye.
 
-**Remember:** `depends_on` alone generally controls startup order. Health checks are needed to verify readiness.
+**Important:** `depends_on` alone generally startup order control karta hai. Readiness verify karne ke liye health check chahiye.
 
 ## 6. Environment Variables and Secrets
 
-Passwords, API keys and database credentials should not be hardcoded inside `compose.yaml`.
-
-Use environment variables or a runtime secret manager.
+Passwords/API keys ko compose.yaml mein hard-code nahi karna.
 
 Example:
 
@@ -2544,188 +1564,161 @@ services:
       - DB_PASSWORD=${DB_PASSWORD}
 ```
 
-Store values in `.env`.
+Value `.env` file mein rakho.
 
-Important points:
+Important:
+- `.env` ko `.gitignore` mein add karo.
+- Password/API key GitHub par commit mat karo.
+- Secrets public Docker images mein bake mat karo.
+- Production mein secret manager use karo.
 
-- Add `.env` to `.gitignore`.
-- Never commit passwords or API keys to GitHub.
-- Never bake secrets into public Docker images.
-- Use a proper secret manager in production.
+## 7. Compose Limitations
 
-## 7. Limitations of Docker Compose
+Docker Compose mainly one machine par application stack manage karne ke liye suitable hai.
 
-Docker Compose is mainly suitable for managing application stacks on one machine.
+It does not provide complete multi-machine orchestration, cluster-wide scaling and high availability.
 
-It does not provide full multi-machine orchestration, cluster-wide scaling or high availability.
+Large production orchestration ke liye Kubernetes use hota hai.
 
-Kubernetes is used for these larger production requirements.
+### L20 — 2-mark quick revision
 
-### L20 Quick Revision
-
-- Docker Compose = Multiple containers managed using one YAML file.
-- Services = Application components.
-- `image` = Existing image.
-- `build` = Build image.
-- `ports` = Host-container port mapping.
-- `volumes` = Persistent data.
-- Service name = Internal hostname.
-- Health check = Application readiness.
-- `down` = Volumes preserved.
-- `down -v` = Named volumes deleted.
-- `.env` = Environment configuration/secrets.
+- Docker Compose: Multiple containers managed through YAML.
+- Service: Application component.
+- image: Existing image.
+- build: Build using Dockerfile.
+- ports: Host-container port mapping.
+- volumes: Persistent data.
+- Service name: Internal hostname.
+- Health check: Application readiness.
+- down: Named volumes preserved.
+- down -v: Named volumes deleted.
 
 ---
 
-# LECTURE 21 — Pipelines, and What the Logs Whisper
+# LECTURE 21 — PIPELINES AND LOGGING
 
-Two major concepts:
+Is lecture mein two major concepts hain:
+1. Pipelines.
+2. Logging.
 
-1. Pipelines — Organising ML workflow into repeatable steps.
-2. Logging — Recording application events and errors.
+## 1. Pipeline kya hota hai?
 
-## 1. What is a Pipeline?
+**A pipeline is a named, ordered sequence of steps written in code so that the process can be rerun and audited.**
 
-A pipeline is a named, ordered sequence of steps written in code so that the process can be rerun and audited.
+Analogy: Cooking recipe.
 
-### Analogy
-
-Think of a cooking recipe:
-
-1. Collect ingredients.
-2. Clean ingredients.
-3. Prepare food.
+1. Ingredients collect.
+2. Clean.
+3. Prepare.
 4. Cook.
 5. Serve.
 
-If the recipe is written down, anyone can follow the same steps in the same order.
+Agar recipe written hai, toh same process dobara follow kar sakte hain.
 
-Similarly, an ML pipeline defines the steps required to process data, train a model or deploy an application.
+Similarly ML pipeline ML workflow ke steps define karti hai.
 
-### Two Important Benefits
+### Two major benefits
 
-**1. Reproducibility:** The same process can be executed again.
+**A. Reproducibility:** Same process dobara execute kar sakte hain.
 
-**2. Auditability:** We can check what ran, when it ran and with which data/configuration.
+**B. Auditability:** Check kar sakte hain kya run hua, kab hua aur kis configuration/data ke saath.
 
-A notebook where someone manually runs cells in a remembered order is not a proper pipeline.
+Notebook mein manually cells run karna proper pipeline nahi hai. Steps code mein defined hone chahiye.
 
-Pipeline steps should be written in code with a clear entry point.
+## 2. Three Pipelines of ML Project
 
-## 2. Three Pipelines of an ML Project
+Ye exam ke liye very important hai.
 
 ### A. Data Pipeline
-
-**Steps:**
 
 ```text
 Collect → Validate → Version
 ```
 
-1. Collect fresh data.
-2. Validate schema, types, ranges and expected columns.
-3. Version the dataset using DVC.
+1. Fresh data collect.
+2. Schema, types, ranges and columns validate.
+3. DVC se dataset version.
 
-**Output:** Validated and versioned dataset.
+Output: Validated and versioned dataset.
 
-Example of schema validation:
-
-Expected columns:
-
-```text
-distance_km
-traffic_level
-delivery_time
-```
-
-If a required column is missing or has an invalid type, validation should fail.
+Example: Expected columns `distance_km`, `traffic_level`, `delivery_time`. Agar required column missing hai, validation fail honi chahiye.
 
 ### B. Model Pipeline
-
-**Steps:**
 
 ```text
 Train → Track → Register
 ```
 
-1. Train the model.
-2. Track experiments using MLflow.
-3. Register the winning model.
+1. Model train.
+2. MLflow se experiments track.
+3. Winning model register.
 
 MLflow records:
+- Parameters.
+- Metrics like MAE.
+- Artifacts.
 
-- Model parameters.
-- Performance metrics such as MAE.
-- Model artifacts/files.
+Champion alias registry mein selected preferred model ko identify kar sakta hai.
 
-**Champion Alias:** The best selected model can be identified using an alias such as `@champion` in the model registry.
-
-**Output:** Registered and versioned model.
+Output: Registered and versioned model.
 
 ### C. Deploy Pipeline
-
-**Steps:**
 
 ```text
 Build → Compose Up → Smoke Test
 ```
 
-1. Build Docker image.
-2. Push image to registry.
-3. Start services using Docker Compose.
-4. Test `/health`.
-5. Test one known prediction.
+1. Docker image build.
+2. Image registry mein push.
+3. Docker Compose se services start.
+4. `/health` test.
+5. Known prediction test.
 
-**Output:** Running and verified application.
+Output: Running and verified application.
 
-### Tool Mapping — Very Important
+### Tool Mapping — Must Remember
 
 | Tool | Pipeline |
 |---|---|
 | DVC | Data |
 | Schema validation | Data |
-| MLflow tracking | Model |
+| MLflow Tracking | Model |
 | Model Registry | Model |
-| Docker build | Deploy |
+| Docker Build | Deploy |
 | Docker Compose | Deploy |
-| Smoke test | Deploy |
+| Smoke Test | Deploy |
 
-## 3. Why Keep Three Pipelines Separate?
+## 3. Three Pipelines Separate kyun?
 
-Suppose we retrain a model using new data.
+Suppose new data se model retrain karna hai.
 
-We do not need to unnecessarily rebuild the entire MLflow infrastructure or restart unrelated services.
+Humein unnecessary MLflow infrastructure ya unrelated services ko rebuild/restart nahi karna chahiye.
 
-Separating pipelines provides:
+Separate pipelines se:
+- Responsibilities clear hoti hain.
+- Debugging easy.
+- Reproducibility better.
+- Independent execution possible.
+- Automation easy.
 
-- Clear responsibilities.
-- Easy debugging.
-- Better reproducibility.
-- Independent execution.
-- Easier automation.
+Training ko unnecessarily API container ke andar mix nahi karna chahiye.
 
-Training should not be unnecessarily mixed into the API container.
+## 4. Logging kya hai?
 
-**Important:** Each pipeline should perform its own responsibility.
+**Logging is the process of recording application events, errors and operational information for debugging and monitoring.**
 
-## 4. What is Logging?
+Analogy: Application ki diary.
 
-Logging is the process of recording application events, errors and operational information for debugging and monitoring.
+Diary mein record hota hai kya hua, kab hua aur kis wajah se hua.
 
-### Analogy
-
-Think of logging as an application's diary.
-
-The diary records important events so we can understand what happened, even if the problem occurred at 2 AM.
-
-## 5. Four Components of a Log Record
+## 5. Four Components of Log Record
 
 | Component | Meaning |
 |---|---|
-| Timestamp | When did it happen? |
-| Log Level | How serious was it? |
-| Logger/Module | Where did it happen? |
-| Message/Details | What happened? |
+| Timestamp | Kab hua? |
+| Log Level | Kitna serious tha? |
+| Logger/Module | Kahan hua? |
+| Message/Details | Kya hua? |
 
 Example:
 
@@ -2739,31 +1732,30 @@ prediction served: distance_km=4.2 duration_ms=11 model=1.0.0
 | Level | Meaning | Example |
 |---|---|---|
 | DEBUG | Detailed developer information | Feature row created |
-| INFO | Normal application operation | Prediction served |
-| WARNING | Unusual situation, but service continues | Traffic near limit |
-| ERROR | An operation failed | Invalid request |
-| CRITICAL | Serious failure; application may stop | Model missing at startup |
+| INFO | Normal operation | Prediction served |
+| WARNING | Unusual situation, service continues | Traffic near limit |
+| ERROR | Operation failed | Invalid request |
+| CRITICAL | Serious failure | Model missing at startup |
 
-**Severity order:**
+Severity order:
 
 ```text
 DEBUG → INFO → WARNING → ERROR → CRITICAL
 ```
 
-Production usually records INFO and above.
+Production mein generally INFO and above record kiya jaata hai.
 
-## 7. Why is print() Not Enough?
+## 7. print() vs Logging
 
-`print()` gives simple output but is insufficient for production monitoring.
+`print()` simple output deta hai, lekin production monitoring ke liye sufficient nahi.
 
 Problems:
+1. Proper severity levels nahi.
+2. Structured timestamps nahi.
+3. Logger/module information nahi.
+4. Search and monitoring difficult.
 
-1. No proper severity levels.
-2. No automatic structured timestamps.
-3. No logger/module information.
-4. Searching and monitoring output is difficult.
-
-Python logging example:
+Python logging:
 
 ```python
 import logging
@@ -2775,7 +1767,7 @@ logging.warning("Traffic near limit")
 logging.error("Invalid request")
 ```
 
-### Important: Never Ignore Errors
+### Never Ignore Errors
 
 Wrong:
 
@@ -2786,29 +1778,30 @@ except:
     pass
 ```
 
-This silently hides the error.
+Ye error silently hide kar deta hai.
 
-Instead, log the exception and handle it properly.
+Correct approach: Exception ko log karo aur properly handle karo.
 
-**Security:** Never log passwords, API keys, customer phone numbers or addresses.
+**Security:** Passwords, API keys, customer phone numbers ya addresses logs mein nahi likhne chahiye.
 
 ## 8. Logging in Containers
 
-Containers should generally send logs to stdout/stderr instead of storing them only inside a file in the container.
+Containers ko generally logs stdout/stderr par send karne chahiye, sirf internal file mein nahi.
 
 Why?
 
-If a container is deleted, its writable layer and internal log file may disappear.
+Container delete hone par writable layer aur internal log file disappear ho sakti hai.
 
-**stdout = Standard Output**
+- stdout = Standard Output.
+- stderr = Standard Error.
 
-Docker captures stdout/stderr so that logs can be accessed using:
+Docker in outputs ko capture kar sakta hai.
+
+Command:
 
 ```bash
 docker compose logs api
 ```
-
-This displays the captured logs of the API service.
 
 ### Industry Logging Flow
 
@@ -2824,343 +1817,310 @@ Central Logging System
 Search + Monitoring + Alerts
 ```
 
-Central logging systems allow teams to search and analyse logs.
+Central logging system logs ko search/analyse karne deta hai.
 
 ### Alerts
 
-Alerts should be based on meaningful conditions rather than every individual log.
+Har log par alert nahi banana chahiye.
 
-Example:
+Example: Agar 5 minutes mein ERROR logs 1% se zyada ho jaayein toh alert generate ho sakta hai.
 
-If ERROR logs exceed 1% within 5 minutes, an alert can be generated.
+Too many alerts = Noise.
 
-Too many alerts create noise, while too few can hide important failures.
+Too few alerts = Important failures miss ho sakti hain.
 
-### L21 Quick Revision
+### L21 — 2-mark quick revision
 
-- Pipeline = Written, ordered and repeatable steps.
-- Reproducibility = Repeat the same process.
-- Auditability = Maintain process history.
-- Data = Collect → Validate → Version.
-- Model = Train → Track → Register.
-- Deploy = Build → Compose Up → Smoke Test.
-- Log = Timestamp + Level + Logger + Message.
-- Levels = DEBUG → INFO → WARNING → ERROR → CRITICAL.
-- Production containers = stdout/stderr.
-- View logs = `docker compose logs api`.
+- Pipeline: Written, ordered and repeatable steps.
+- Reproducibility: Same process repeat karna.
+- Auditability: Process history check karna.
+- Data: Collect → Validate → Version.
+- Model: Train → Track → Register.
+- Deploy: Build → Compose Up → Smoke Test.
+- Log: Timestamp + Level + Logger + Message.
+- Levels: DEBUG → INFO → WARNING → ERROR → CRITICAL.
+- Containers: stdout/stderr.
+- View logs: `docker compose logs api`.
 
 ---
 
-# LECTURE 22 — Kubernetes: The Manager That Never Sleeps
+# LECTURE 22 — KUBERNETES
 
-## 1. Why Do We Need Kubernetes?
+## 1. Kubernetes ki zarurat kyun hai?
 
-Suppose our delivery prediction application is running.
+Suppose delivery prediction application running hai.
 
 Suddenly:
+- Traffic 3 times increase ho gaya.
+- One container crash ho gaya.
+- Machine maintenance mein chali gayi.
 
-- Traffic increases three times.
-- One container crashes at night.
-- The machine requires maintenance.
+Ab manually containers restart, new copies create aur workloads distribute karne padenge.
 
-Someone must restart containers, create additional copies and move workloads to other machines.
+Ye difficult hai.
 
-Managing all this manually is difficult.
+**Kubernetes is a container orchestration platform that automatically manages containers across multiple machines.**
 
-**Kubernetes** is a container orchestration platform that automatically manages containers across multiple machines.
+Analogy: Restaurant manager.
 
-### Analogy
+- Worker absent → Replacement arrange.
+- Counter busy → Extra workers assign.
+- Work distribute → Different stations.
 
-Imagine a restaurant manager:
+Kubernetes containers ke saath similar management karta hai.
 
-- If a worker is absent, the manager arranges a replacement.
-- If one counter is busy, additional workers are assigned.
-- Work is distributed between different stations.
+## 2. Orchestration kya hai?
 
-Kubernetes performs similar management for containers.
-
-## 2. What is Orchestration?
-
-Orchestration means automatically starting, restarting, replacing and managing containers according to the desired configuration.
+**Orchestration means automatically starting, restarting, replacing and managing containers according to the desired configuration.**
 
 ### Desired State vs Actual State
 
-Suppose we declare:
+Suppose:
 
 ```text
 Desired State = 3 Pods
 Actual State  = 2 Pods
 ```
 
-Kubernetes detects the difference and works to restore the desired state.
+Kubernetes difference detect karke desired state restore karne ki koshish karta hai.
 
-- Desired State = What we want.
-- Actual State = What is currently running.
-- Reconciliation = Detecting and fixing the difference.
+- Desired State = Jo chahiye.
+- Actual State = Jo currently running hai.
+- Reconciliation = Difference detect/fix karna.
 
 ### Declarative vs Imperative
 
 | Imperative | Declarative |
 |---|---|
-| Tells the system how to do something. | Tells the system what final state is required. |
-| Start one container. | Maintain 3 replicas. |
-| Individual actions. | Desired outcome. |
+| How to do it batata hai | Final state batata hai |
+| Start one container | Maintain 3 replicas |
+| Individual actions | Desired outcome |
 
-Kubernetes primarily follows a declarative approach.
+Kubernetes primarily declarative approach follow karta hai.
 
 ## 3. Docker Compose vs Kubernetes
 
 | Docker Compose | Kubernetes |
 |---|---|
 | Mainly one machine | Multiple machines |
-| Restarts a container | Can replace workload on another node |
+| Small application stacks | Cluster orchestration |
+| Simple management | Advanced management |
 | Scaling generally configured manually | Supports automated scaling |
-| Development/small stacks | Production orchestration |
-| Simple management | Advanced cluster management |
+| Development/small projects | Production-oriented orchestration |
 
 Important:
+- Compose small projects/development ke liye suitable.
+- Kubernetes large-scale orchestration ke liye useful.
+- Kubernetes slow ML model ko automatically faster nahi banata.
+- Kubernetes Docker image build karne ko replace nahi karta.
 
-- Docker Compose is suitable for small projects and development.
-- Kubernetes is useful for large-scale orchestration.
-- Kubernetes does not make a slow ML model faster.
-- Kubernetes does not replace Docker image building. Images still need to be built.
+## 4. Kubernetes Cluster
 
-## 4. What is a Kubernetes Cluster?
+**A cluster is a group of machines managed together by Kubernetes.**
 
-A cluster is a group of machines managed together by Kubernetes.
-
-It has two main parts:
+Two main parts:
 
 ### A. Control Plane
 
-The brain or management office of Kubernetes.
+Kubernetes ka brain/management office.
 
-It manages the cluster and makes decisions.
+Cluster manage karta hai aur decisions leta hai.
 
 ### B. Worker Nodes
 
-Machines where application workloads actually run.
+Machines jahan application workloads actually run hote hain.
 
-**Remember:**
-
+Memory trick:
 - Control Plane = Makes decisions.
-- Worker Node = Runs application workloads.
-
-In a learning environment, one machine can perform both roles.
+- Worker Node = Runs workloads.
 
 ## 5. Control Plane Components
 
 ### A. API Server
 
-Acts as the front desk of Kubernetes.
+Kubernetes ka front desk.
 
-All instructions and requests go through the API Server.
+Requests/instructions API Server se pass hote hain.
 
 ### B. etcd
 
-Stores the complete cluster state and configuration.
+Cluster state and configuration store karta hai.
 
-Think of it as Kubernetes' notebook/database.
+Analogy: Kubernetes ki notebook/database.
 
-**Important:** etcd must be backed up. If etcd is lost without a backup, stored cluster state is lost.
+**Important:** etcd ka backup zaroori hai. Backup ke bina etcd lost ho gaya toh stored cluster state lost ho sakti hai.
 
-Running containers do not necessarily stop immediately, but cluster management and recovery are seriously affected.
+Running containers necessarily immediately stop nahi honge, lekin cluster management/recovery seriously affect ho sakti hai.
 
 ### C. Scheduler
 
-Decides which worker node should run a newly created Pod.
+Decide karta hai ki newly created Pod kis worker node par run hoga.
 
 Example:
+- Node 1 ke paas sufficient resources.
+- Node 2 ke paas insufficient resources.
 
-- Node 1 has sufficient resources.
-- Node 2 does not have sufficient resources.
-
-Scheduler selects a suitable node.
+Scheduler suitable node select karega.
 
 ### D. Controller Manager
 
-Manages controllers that watch desired state versus actual state and correct differences.
+Controllers desired state aur actual state monitor karte hain aur difference correct karte hain.
 
 Example:
+- Desired Pods = 3.
+- Running Pods = 2.
+- Controller mechanism replacement create karne ki koshish karega.
 
-Desired Pods = 3.
-
-Running Pods = 2.
-
-The controller mechanism works to create a replacement.
-
-### Control Plane Quick Table
+### Control Plane Table
 
 | Component | Work | Analogy |
 |---|---|---|
 | API Server | Receives requests | Front desk |
 | etcd | Stores cluster state | Notebook |
-| Scheduler | Selects node for Pod | Allocator |
+| Scheduler | Selects node | Allocator |
 | Controller Manager | Maintains desired state | Manager |
 
 ## 6. Worker Node Components
 
 ### A. kubelet
 
-Communicates with the Control Plane and ensures Pods/containers run on its node.
+Control Plane ke saath communicate karta hai aur ensure karta hai ki node par Pods run karein.
 
 ### B. kube-proxy
 
-Helps manage network traffic so it reaches the appropriate Pods.
+Network traffic ko appropriate Pods tak pahunchane mein help karta hai.
 
 ### C. Container Runtime
 
-Actually runs containers.
+Actually containers run karta hai.
 
-Example: `containerd`.
+Example: containerd.
 
 | Component | Work |
 |---|---|
 | kubelet | Ensures Pods run |
-| kube-proxy | Helps manage networking |
+| kube-proxy | Helps networking |
 | Container Runtime | Runs containers |
 
-**Most Important Line:**
+**Most important line:** Control Plane decides; kubelet on each node does.
 
-The Control Plane decides; the kubelet on each node does.
+## 7. Pod kya hai?
 
-## 7. What is a Pod?
+**A Pod is the smallest deployable and schedulable unit in Kubernetes. It contains one or more containers that share networking and storage resources and run together on the same node.**
 
-Kubernetes does not directly schedule individual containers. It schedules Pods.
-
-**Definition:** A Pod is the smallest deployable and schedulable unit in Kubernetes. It contains one or more containers that share networking and storage resources and run together on the same node.
-
-### Analogy: Lunch Tray
-
-Imagine a lunch tray:
-
+Analogy: Lunch tray.
 - Tray = Pod.
 - Food items = Containers.
 
-All items stay together on the same tray.
+Important:
+1. Pod can contain one or more containers.
+2. Usually one Pod contains one application container.
+3. Same Pod ke containers network namespace share karte hain.
+4. Same Pod ke containers localhost se communicate kar sakte hain.
+5. Containers storage share kar sakte hain.
+6. Entire Pod same node par run hota hai.
 
-Important points:
+### Same Pod mein localhost kyun?
 
-1. A Pod can contain one or more containers.
-2. Usually one Pod contains exactly one application container.
-3. Containers in the same Pod share a network namespace.
-4. Containers in the same Pod can communicate using localhost.
-5. Containers can share storage.
-6. The entire Pod runs on the same node.
+Because containers share the same network namespace.
 
-### Why Can Containers Inside a Pod Use localhost?
+Different Pods ke separate network namespaces hote hain.
 
-Because they share the same network namespace.
+## 8. Pods are Disposable
 
-Two containers inside the same Pod can communicate through localhost.
+Suppose API Pod crash ho gaya.
 
-Different Pods have different network namespaces.
-
-## 8. Pods Are Disposable
-
-Suppose an API Pod crashes.
-
-If it is managed by a Deployment, Kubernetes can create a replacement Pod.
+Agar Deployment manage kar raha hai toh Kubernetes replacement Pod create kar sakta hai.
 
 Important:
-
-- The new Pod is not the same old Pod.
-- Pod IP address can change.
-- Data stored only inside the Pod can be lost.
-- Important data should be stored outside the Pod using persistent storage.
+- New Pod old Pod nahi hota.
+- Pod IP change ho sakta hai.
+- Pod ke andar only stored data lost ho sakta hai.
+- Important data persistent storage mein store karo.
 
 ### Cattle, Not Pets
 
-This means Pods should not be treated as permanent machines.
+Pods ko permanent machines ki tarah treat mat karo.
 
-Instead of repairing an old Pod, Kubernetes replaces it with a new one.
+Old Pod ko repair karne ke bajaye Kubernetes replacement Pod create kar sakta hai.
 
-## 9. Why Not Put API and Database in the Same Pod?
+## 9. API and Database Same Pod mein kyun nahi?
 
 Suppose one Pod contains:
-
 - API container.
 - Database container.
 
 Problems:
 
-1. Both containers scale together, even if API needs more replicas than the database.
-2. Both are tied to the same Pod lifecycle, so Pod replacement affects both.
+1. API ko 5 replicas chahiye, database ko 1. Same Pod mein rakhne se dono together scale honge.
+2. Pod replace hone par dono containers ka lifecycle affect hoga.
 
-**Correct approach:** Keep API and database in separate Pods so that they can scale and restart independently.
+**Correct approach:** API aur database ko separate Pods mein rakho taaki independently scale/restart ho sakein.
 
 ## 10. Pod vs Deployment
 
 | Pod | Deployment |
 |---|---|
-| Runs one or more containers. | Manages Pods. |
-| Smallest schedulable unit. | Maintains desired replica count. |
-| Can be disposable. | Creates replacement Pods when needed. |
+| Runs one or more containers | Manages Pods |
+| Smallest schedulable unit | Maintains desired replica count |
+| Can be disposable | Creates replacement Pods |
+| Actual workload unit | Pod manager |
 
-Example:
+Example: Tumhe 3 API Pods chahiye. Deployment ensure karta hai ki desired number of Pods running rahe.
 
-You want 3 API Pods.
+Standalone Pods generally normal application workloads ke liye avoid kiye jaate hain because unhe Deployment replacement manage nahi karta.
 
-A Deployment ensures the desired number of Pods remains running.
+### L22 — 2-mark quick revision
 
-Creating Pods directly is generally avoided for normal application workloads because standalone Pods do not have a Deployment managing their replacement.
-
-### L22 Quick Revision
-
-- Kubernetes = Container orchestration platform.
-- Orchestration = Automatic container management.
-- Cluster = Group of machines.
-- Control Plane = Brain.
-- Worker Node = Runs workloads.
-- API Server = Receives instructions.
-- etcd = Stores cluster state.
-- Scheduler = Selects node.
-- Controller Manager = Maintains desired state.
-- kubelet = Ensures Pods run.
-- kube-proxy = Helps networking.
-- Pod = Smallest schedulable unit.
-- Deployment = Manages Pods.
-- Cattle, not pets = Pods are disposable.
+- Kubernetes: Container orchestration platform.
+- Orchestration: Automatic container management.
+- Cluster: Group of machines.
+- Control Plane: Brain/decision maker.
+- Worker Node: Runs workloads.
+- API Server: Receives instructions.
+- etcd: Stores cluster state.
+- Scheduler: Selects node.
+- Controller Manager: Maintains desired state.
+- kubelet: Ensures Pods run.
+- kube-proxy: Helps networking.
+- Pod: Smallest schedulable unit.
+- Deployment: Manages Pods.
+- Cattle, not pets: Pods are disposable.
 
 ---
 
-# LECTURE 23 — From Image to Stack: Complete Module III Revision
+# LECTURE 23 — COMPLETE MODULE 3 CONNECTION
 
-Lecture 23 is mainly a consolidation of Lectures 17–22.
+Lecture 23 mainly consolidates Lectures 17–22. Ismein naye concepts se zyada complete journey connect karni hai.
 
-Its objective is to connect the complete journey from a Dockerfile to a running and managed ML application.
+## 1. Complete Module Journey
 
-## 1. Complete Module III Journey
-
-| Lecture | Main Achievement |
+| Lecture | Main achievement |
 |---|---|
-| L17 | Docker and image creation |
-| L18 | Build, run, tag and push image |
-| L19 | Networking and persistent volumes |
-| L20 | Complete stack using Docker Compose |
+| L15 | Cloud deployment |
+| L17 | Docker fundamentals |
+| L18 | Build, run, tag, push |
+| L19 | Networks and volumes |
+| L20 | Docker Compose |
 | L21 | Pipelines and logging |
 | L22 | Kubernetes orchestration |
-| L24 | CI/CD automation begins |
+| L23 | Complete journey consolidation |
 
-## 2. The Box — Docker Recap
+## 2. Docker Recap
 
-- Docker packages the application and its environment.
+- Docker application package karta hai.
 - Image = Read-only template.
-- Container = Running instance of image.
-- Dockerfile = Instructions to build image.
-- Docker layers enable caching.
+- Container = Running instance.
+- Dockerfile = Build instructions.
+- Layers = Build process ko efficient banate hain.
 
-**Layer caching rule:**
+**Layer caching rule:** Less frequently changing files pehle, frequently changing files baad mein.
 
-Copy files that change less frequently first and files that change frequently later.
+Agar sirf app.py change hua, dependency layer reuse ho sakti hai.
 
-If only `app.py` changes, unchanged dependency layers can be reused.
+Agar requirements.txt change hua, dependency installation layer rebuild karni pad sakti hai.
 
-If `requirements.txt` changes, the dependency installation layer needs rebuilding.
-
-## 3. The Shipped Service — Build, Run, Tag, Push
-
-Example:
+## 3. Build, Run, Tag, Push
 
 ```bash
 # Build
@@ -3179,64 +2139,47 @@ docker login
 docker push username/delivery-api:0.1
 ```
 
-On another machine:
+Another machine:
 
 ```bash
 docker pull username/delivery-api:0.1
 ```
 
-**Remember:** Push and pull images, not containers.
+Image ke andar application code, libraries aur trained model rakho.
 
-### What Goes Inside the Image?
+Training dataset, passwords, API keys, unnecessary notebooks aur local virtual environment exclude karo.
 
-Include:
+Secrets runtime par inject karo.
 
-- Application code.
-- Required libraries.
-- Trained model.
-- Runtime files and commands.
-
-Exclude:
-
-- Training dataset.
-- Passwords and API keys.
-- Unnecessary notebooks.
-- Local virtual environment.
-- Git history and cache files.
-
-Secrets should be injected at runtime instead of being baked into the image.
-
-## 4. The Wiring — Networking and Volumes
+## 4. Networking and Volumes
 
 ### Networking
 
-Containers on the same Docker network can communicate using their names.
-
-Example:
+Same Docker network par containers names se communicate kar sakte hain.
 
 ```text
 http://mlflow:5000
 ```
 
-`localhost` inside a container refers to that current container.
+`localhost` = Current container.
 
 ### Volumes
 
-Volumes store persistent data outside the container's writable layer.
+Volume container ke writable layer ke bahar data store karta hai.
 
-Important data can survive container replacement if stored in a volume.
+Container replacement ke baad bhi data survive kar sakta hai.
 
-**Remember:** Container is cattle; volume is the record book.
+**Remember:** Container disposable hai, volume persistent storage hai.
 
-## 5. The Stack in a File — Docker Compose
+## 5. Docker Compose
 
-Compose defines services, networks and volumes in a YAML file.
+Compose services, networks aur volumes ko YAML file mein define karta hai.
 
 ```text
 compose.yaml
 ```
 
-Important commands:
+Important:
 
 ```bash
 docker compose up -d
@@ -3245,12 +2188,12 @@ docker compose logs
 docker compose down
 ```
 
-- `up -d` starts the stack.
-- `ps` shows status.
-- `logs` displays logs.
-- `down` removes containers and network while preserving named volumes.
+- up -d = Stack start.
+- ps = Status.
+- logs = Logs.
+- down = Containers and network remove; named volumes preserved.
 
-## 6. Three Pipelines — MLOps
+## 6. Three MLOps Pipelines
 
 | Pipeline | Steps | Output |
 |---|---|---|
@@ -3258,32 +2201,27 @@ docker compose down
 | Model | Train → Track → Register | Registered model |
 | Deploy | Build → Compose Up → Smoke Test | Running application |
 
-Every course tool belongs to one of these three lanes.
+Har course tool in 3 lanes mein se kisi ek mein belong karta hai.
 
-Module IV CI/CD will automate these written-down steps.
+## 7. Logging
 
-## 7. The Diary — Logging
-
-A good log record contains:
+Good log record:
 
 `Timestamp + Level + Logger + Message`
 
-Containers send logs to stdout/stderr.
-
-Command:
+Containers stdout/stderr par logs send karte hain.
 
 ```bash
 docker compose logs api
 ```
 
-Docker captures stdout/stderr, allowing the logs to be viewed and collected.
+Docker captured output ko view/collect karne deta hai.
 
-## 8. The Manager — Kubernetes
+## 8. Kubernetes
 
-Kubernetes manages Pods across a cluster.
+Kubernetes cluster mein Pods manage karta hai.
 
 Important concepts:
-
 - Desired state.
 - Actual state.
 - Control Plane.
@@ -3293,38 +2231,49 @@ Important concepts:
 - Pods.
 - Deployments.
 
-Compose is suitable for our course stack, while Kubernetes provides production-oriented cluster orchestration.
+Compose application stack manage karta hai, Kubernetes cluster-level orchestration provide karta hai.
 
-## 9. Where Does Our Project Stand After Module III?
+## 9. Module 3 ke baad humara project
 
-Our application can now be:
+Application ab:
+1. Docker image mein package ho sakti hai.
+2. Container registry se share ho sakti hai.
+3. Networking se other containers se communicate kar sakti hai.
+4. Volumes se data preserve kar sakti hai.
+5. Docker Compose se start ho sakti hai.
+6. Three pipelines mein organised ho sakti hai.
+7. Logs se observe/debug ho sakti hai.
+8. Kubernetes concepts se orchestrate ho sakti hai.
 
-1. Packaged into a Docker image.
-2. Shared using a container registry.
-3. Connected to other containers using networking.
-4. Protected using persistent volumes.
-5. Started using Docker Compose.
-6. Organised using three pipelines.
-7. Monitored using logs.
-8. Managed using Kubernetes concepts.
-
-**Still, a human starts the process. Module IV will automate that work using CI/CD.**
+**Abhi human process start karta hai. Module 4 mein CI/CD is process ko automate karega.**
 
 ---
 
-# MOST IMPORTANT EXAM COMPARISONS — L20 TO L23
+# MOST IMPORTANT EXAM DIFFERENCES
 
-| Comparison | Correct Difference |
+| Comparison | Correct distinction |
 |---|---|
-| Compose vs Kubernetes | Single-machine stack management vs multi-machine orchestration |
+| Machine vs Platform | Machine requires more manual setup; platform manages much of it |
+| Platform vs Model Service | Platform runs application code; model service manages model serving |
+| Container vs VM | Container shares host kernel; VM has guest OS |
+| Image vs Container | Image is template; container is running instance |
+| RUN vs CMD | RUN executes during build; CMD runs when container starts |
+| EXPOSE vs -p | EXPOSE documents port; -p publishes port |
+| Build vs Run | Build creates image; run creates/starts container |
+| Tag vs Push | Tag adds image reference; push uploads image |
+| Volume vs Bind Mount | Docker-managed storage vs host-folder mapping |
+| localhost vs Container Name | Current container vs another container |
+| stop vs rm | Stop keeps container; rm deletes container |
+| ps vs ps -a | Running only vs all containers |
+| logs vs exec | Logs inspect output; exec runs command inside container |
+| Volume vs Backup | Volume persists locally; backup should be stored separately |
+| Compose vs Kubernetes | Single-machine stack management vs cluster orchestration |
 | image vs build | Existing image vs build using Dockerfile |
 | down vs down -v | Preserves named volumes vs removes named volumes |
 | Started vs Ready | Process started vs application healthy |
-| localhost vs service name | Current container vs another service |
-| Volume vs container storage | Persistent external storage vs disposable writable layer |
-| Pipeline vs notebook | Written repeatable steps vs manual cell execution |
-| Data vs Model pipeline | Data preparation vs training and registration |
-| Model vs Deploy pipeline | Model lifecycle vs serving application |
+| Pipeline vs Notebook | Written repeatable steps vs manual cell execution |
+| Data vs Model Pipeline | Data preparation vs model training and registration |
+| Model vs Deploy Pipeline | Model lifecycle vs application deployment |
 | print vs logging | Simple output vs structured event recording |
 | stdout vs internal log file | Captured container output vs file inside container |
 | Control Plane vs Node | Makes decisions vs runs workloads |
@@ -3334,49 +2283,263 @@ Our application can now be:
 
 ---
 
-# FINAL 5-MINUTE REVISION
+# EXAM PATTERN BASED REVISION
+
+Paper pattern: 6 × 2 marks, 3 × 6 marks (attempt 2), 2 × 8 marks.
+
+## A. 2-Mark Questions — Definitions
+
+In questions ke answers 2–3 lines mein prepare karo:
+
+1. What is cloud computing?
+2. Define uptime and elasticity.
+3. What is vendor lock-in?
+4. Differentiate IaaS and PaaS.
+5. What is Docker?
+6. Define Docker image and container.
+7. What is Dockerfile?
+8. What is Docker layer caching?
+9. What is dependency pinning?
+10. What is Docker build context?
+11. What is a Docker network?
+12. Why is localhost wrong for accessing another container?
+13. What is a Docker volume?
+14. Differentiate volume and bind mount.
+15. What is Docker Compose?
+16. What is a health check?
+17. What is a pipeline?
+18. Define reproducibility and auditability.
+19. What is logging?
+20. Name the five logging levels.
+21. What is Kubernetes orchestration?
+22. What is a Kubernetes cluster?
+23. What is a Pod?
+24. What is a Deployment?
+25. What is etcd?
+
+## B. 6-Mark Questions — Understand and Explain
+
+### Q1. Explain Docker architecture and differentiate image and container.
+
+Answer structure:
+1. Docker definition.
+2. Docker Client.
+3. Docker Daemon.
+4. Docker Registry.
+5. Image definition.
+6. Container definition and comparison.
+
+### Q2. Explain Dockerfile and important instructions with an example.
+
+Answer structure:
+1. Dockerfile definition.
+2. FROM, WORKDIR, COPY.
+3. RUN, EXPOSE, CMD.
+4. Example Dockerfile.
+5. Explain layer caching.
+
+### Q3. Explain Docker networking and volumes.
+
+Answer structure:
+1. Docker network definition.
+2. Container name-based communication.
+3. localhost meaning.
+4. Volume definition.
+5. Volume vs bind mount.
+6. Why persistent storage is required.
+
+### Q4. Explain Docker Compose and its important commands.
+
+Answer structure:
+1. Definition.
+2. Services.
+3. image vs build.
+4. Ports and volumes.
+5. Networking and health checks.
+6. up, down and down -v.
+
+### Q5. Explain three pipelines of an ML project.
+
+Answer structure:
+1. Pipeline definition.
+2. Data: Collect → Validate → Version.
+3. Model: Train → Track → Register.
+4. Deploy: Build → Compose Up → Smoke Test.
+5. Tool mapping.
+6. Benefits: reproducibility and auditability.
+
+### Q6. Explain logging and its importance in containers.
+
+Answer structure:
+1. Logging definition.
+2. Four log record components.
+3. Five logging levels.
+4. print vs logging.
+5. stdout/stderr.
+6. Central logging and alerts.
+
+### Q7. Explain Kubernetes architecture.
+
+Answer structure:
+1. Kubernetes definition.
+2. Cluster.
+3. Control Plane.
+4. API Server, etcd, Scheduler, Controller Manager.
+5. Worker Node.
+6. kubelet, kube-proxy, Container Runtime.
+
+## C. 8-Mark Questions — Scenario/Architecture
+
+### Q1. A company wants to package its FastAPI ML application and run it on another machine. Explain the complete Docker workflow.
+
+Write in this order:
+
+1. Prepare application, model and requirements.
+2. Pin dependency versions.
+3. Write Dockerfile.
+4. Create .dockerignore.
+5. Build image using `docker build`.
+6. Run container using `docker run -d -p`.
+7. Test `/health` and `/predict`.
+8. Tag and push image to Docker Hub.
+9. Pull and run image on another machine.
+
+### Q2. API and MLflow are running in separate containers. API cannot access MLflow and experiment data disappears after container replacement. Explain the solution.
+
+Write in this order:
+
+1. Create a Docker network.
+2. Attach API and MLflow to the same network.
+3. Use `http://mlflow:5000` instead of localhost.
+4. Create named Docker volume.
+5. Mount volume at `/data`.
+6. Store MLflow database inside `/data`.
+7. Explain why volume survives container deletion.
+8. Mention that volume is not a backup.
+
+### Q3. Explain how Docker Compose manages an ML application stack.
+
+Write:
+1. Compose definition.
+2. Services for API and MLflow.
+3. Image/build configuration.
+4. Ports.
+5. Volumes.
+6. Service-name networking.
+7. Health check/readiness.
+8. Commands: up, ps, logs, down and down -v.
+
+### Q4. Explain Kubernetes architecture and how it maintains desired state.
+
+Write:
+1. Kubernetes definition.
+2. Desired state vs actual state.
+3. Declarative approach.
+4. Control Plane components.
+5. Worker Node components.
+6. Pod definition.
+7. Deployment and replicas.
+8. Reconciliation and replacement of failed Pods.
+
+---
+
+# LAST-MINUTE MEMORY SHEET
+
+## L15 — Cloud
+- Cloud = Somebody else's computer.
+- IaaS = Rent machine.
+- PaaS = Provide code.
+- Model Service = Provide trained model.
+- Uptime = Availability.
+- Elasticity = Adjust resources.
+- 0.0.0.0 = All interfaces.
+- $PORT = Host-assigned port.
+- Vendor lock-in = Provider dependency.
+
+## L17 — Docker Fundamentals
+- Docker = Consistent application packaging.
+- Image = Template.
+- Container = Running instance.
+- VM = Own guest OS.
+- Container = Shared host kernel.
+- Client = Sends commands.
+- Daemon = Performs operations.
+- Registry = Stores images.
+- Dockerfile = Build instructions.
+- RUN = Build time.
+- CMD = Container startup.
+- EXPOSE = Documents port.
+- -p = Publishes port.
+- Cache = Reuse unchanged layers.
+
+## L18 — Build, Run, Push
+- Pin dependencies.
+- .dockerignore excludes files.
+- Build → Run → Test → Tag → Login → Push → Pull.
+- -d = Background.
+- -p = Port mapping.
+- Push/pull images, not containers.
+- Ship model, not training dataset.
+- Never bake secrets into image.
+
+## L19 — Networking and Volumes
+- Same network = Communication by name.
+- localhost = Current container.
+- Volume = Persistent data.
+- Bind mount = Host folder mapping.
+- ps = Running.
+- ps -a = All.
+- logs = Debug.
+- exec = Command inside.
+- stop = Stop but keep.
+- start = Start existing.
+- rm = Delete.
+- prune = Remove all stopped containers.
+- Exited (0) = Success.
+- Exited (1) = Error.
 
 ## L20 — Docker Compose
-
-- Multiple containers in one YAML file.
-- Services, networks and volumes.
-- Service name = hostname.
-- `up -d` starts stack.
-- `down` preserves named volumes.
-- `down -v` deletes named volumes.
+- Multiple services in YAML.
+- Service name = Hostname.
+- image = Existing image.
+- build = Build image.
+- up -d = Start stack.
+- down = Remove containers/network.
+- down -v = Also delete named volumes.
+- Started ≠ Ready.
 - Health check = Readiness.
 
 ## L21 — Pipelines and Logging
-
-- Pipeline = Written, ordered, repeatable steps.
 - Data = Collect → Validate → Version.
 - Model = Train → Track → Register.
 - Deploy = Build → Compose Up → Smoke Test.
 - Log = Timestamp + Level + Logger + Message.
-- Levels = DEBUG → INFO → WARNING → ERROR → CRITICAL.
-- Containers log to stdout/stderr.
+- DEBUG → INFO → WARNING → ERROR → CRITICAL.
+- Containers use stdout/stderr.
+- Never silently ignore errors.
+- Never log secrets.
 
 ## L22 — Kubernetes
-
-- Orchestration = Automatic container management.
-- Cluster = Control Plane + Nodes.
-- API Server = Receives instructions.
-- etcd = Stores cluster state.
+- Kubernetes = Container orchestration.
+- Control Plane = Brain.
+- Worker Node = Runs workloads.
+- API Server = Receives requests.
+- etcd = Stores state.
 - Scheduler = Selects node.
 - Controller Manager = Maintains desired state.
 - kubelet = Ensures Pods run.
+- kube-proxy = Networking.
 - Pod = Smallest schedulable unit.
 - Deployment = Manages Pods.
 - Pods are disposable.
 
-## L23 — Module III
-
-- Docker image ships the application.
-- Layers make rebuilding efficient.
+## L23 — Complete Connection
+- Docker image ships application.
+- Layers make builds efficient.
 - Names connect containers.
 - Volumes preserve data.
-- Compose manages the stack.
-- Pipelines organise workflows.
+- Compose manages stack.
+- Pipelines organise workflow.
 - Logging records events.
 - Kubernetes orchestrates Pods.
 
@@ -3384,26 +2547,26 @@ Our application can now be:
 
 # FINAL MEMORY TRICK
 
-Remember this complete sequence:
-
 ```text
+Cloud
+  ↓
 Dockerfile
-    ↓
+  ↓
 Docker Image
-    ↓
+  ↓
 Container
-    ↓
+  ↓
 Network + Volume
-    ↓
+  ↓
 Docker Compose
-    ↓
+  ↓
 Data + Model + Deploy Pipelines
-    ↓
+  ↓
 Logging
-    ↓
+  ↓
 Kubernetes
-    ↓
-CI/CD (Module IV)
+  ↓
+CI/CD (Module 4)
 ```
 
-**Module III's ultimate objective:** Make an ML application reproducible, portable, connected, persistent, observable and ready for automated deployment.
+**Module 3 ka ultimate objective:** ML application ko reproducible, portable, connected, persistent, observable aur automated deployment ke liye ready banana.
