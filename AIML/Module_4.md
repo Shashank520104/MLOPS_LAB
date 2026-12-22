@@ -1,162 +1,221 @@
 
 
 # CSET312 – NLP Revision Notes
-## Text Preprocessing, Word Embeddings and RNN
-
----
+## Text Preprocessing, Word Embeddings, Language Models & RNN
 
 # 1. Text Preprocessing
 
-### Definition
+### Text Preprocessing kya hota hai?
 
-Text preprocessing is the process of cleaning and transforming raw text into a structured format so that machine learning and NLP models can process it effectively.
+Text Preprocessing ka matlab hai raw text ko clean aur organised format mein convert karna, taaki machine learning model usse easily process kar sake.
 
-### Why is it important?
+**Example:**
 
-1. Removes unnecessary information.
-2. Reduces text complexity.
-3. Improves consistency.
-4. Helps models extract meaningful features.
-5. Improves the efficiency of NLP tasks.
+Raw Text:
 
-### Main Steps
+`"The students are studying Machine Learning!"`
+
+Computer directly human language understand nahi karta. Isliye hum text ko chhote aur useful parts mein divide aur clean karte hain.
+
+### Text Preprocessing ke main steps:
 
 1. Tokenization
 2. Stop-word Removal
 3. Stemming
 4. Lemmatization
 
+**Yaad rakho:** Text Preprocessing = Raw text ko model ke liye ready karna.
+
 ---
 
 # 2. Tokenization
 
-### Definition
+### Tokenization kya hota hai?
 
-Tokenization is the process of splitting text into smaller units called tokens, such as words or sentences.
+Tokenization ka matlab hai ek sentence ya paragraph ko chhote parts mein divide karna. In chhote parts ko **Tokens** kehte hain.
 
 **Example:**
 
-Input: `I love Machine Learning`
+Input:
 
-Output: `["I", "love", "Machine", "Learning"]`
+`I love Machine Learning`
 
-### Types
+Output:
 
-**1. Word Tokenization:** Splits sentences into individual words.
+`["I", "love", "Machine", "Learning"]`
 
-**2. Sentence Tokenization:** Splits paragraphs into individual sentences.
+Yaani ek sentence ko individual words mein tod diya.
+
+### Types of Tokenization
+
+**1. Word Tokenization**
+
+Sentence ko individual words mein divide karna.
+
+Example:
+
+`I love AI` → `I`, `love`, `AI`
+
+**2. Sentence Tokenization**
+
+Paragraph ko individual sentences mein divide karna.
+
+Example:
+
+`I love AI. AI is interesting.`
+
+Output:
+- I love AI.
+- AI is interesting.
 
 ### Advantages
 
-- Makes text easier to process.
-- Helps in vocabulary creation.
-- Useful for feature extraction.
+- Text ko process karna easy ho jata hai.
+- Words ko separately analyse kar sakte hain.
+- Vocabulary create karne mein help milti hai.
 
-**Remember:** Tokenization = Breaking text into smaller units.
+**Exam Trick:** Tokenization = Sentence ko small units (tokens) mein todna.
 
 ---
 
 # 3. Stop-word Removal
 
-### Definition
+### Stop-word Removal kya hota hai?
 
-Stop-word removal is the process of removing commonly occurring words that may provide limited useful information for a particular NLP task.
+Stop words aise commonly used words hote hain jo kisi particular NLP task mein generally limited useful information dete hain.
 
-**Examples:** is, am, are, the, a, an, in, of.
+Examples:
+
+`is, am, are, the, a, an, in, of, and`
 
 **Example:**
 
-Input: `I am learning the concepts of AI`
+Original Sentence:
 
-Output: `learning concepts AI`
+`I am learning the concepts of AI`
 
-### Advantages
+After Stop-word Removal:
 
-1. Reduces text size.
-2. Removes unnecessary words.
-3. Can improve processing efficiency.
+`learning concepts AI`
 
-### Limitation
+Yaani unnecessary words remove kar diye.
 
-Stop words should not always be removed.
+### Iska use kyun hota hai?
 
-Example: `This movie is not good.`
+1. Text ka size reduce hota hai.
+2. Unnecessary words remove hote hain.
+3. Processing efficient ho sakti hai.
 
-Removing "not" changes the meaning.
+### Important Point
+
+Har situation mein stop words remove nahi karne chahiye.
+
+Example:
+
+`This movie is not good.`
+
+Agar hum `not` remove kar denge toh sentence ka meaning change ho jayega.
+
+**Exam Trick:** Stop-word Removal = Common aur task ke liye less useful words ko remove karna.
 
 ---
 
 # 4. Stemming vs Lemmatization
 
-Both techniques convert words into their base or root forms.
+Dono ka kaam words ko unke base form mein convert karna hai.
 
-### A. Stemming
+Lekin dono ka method different hai.
 
-Stemming removes prefixes or suffixes from words to produce a root-like form.
+## A. Stemming
 
-Examples:
+Stemming mein word ke beginning ya ending se extra characters (prefixes/suffixes) remove karke root-like form banaya jata hai.
+
+**Examples:**
 
 - Playing → Play
 - Connected → Connect
 - Studies → Studi
+- Running → Run
 
-Advantages:
-- Fast.
-- Computationally inexpensive.
+Notice karo:
 
-Disadvantage:
-- May generate invalid words.
+`Studies → Studi`
 
-### B. Lemmatization
+Ye proper English word nahi hai.
 
-Lemmatization converts words into their meaningful dictionary base form using linguistic knowledge.
+### Advantages
 
-Examples:
+- Fast hota hai.
+- Computational cost kam hoti hai.
+
+### Disadvantage
+
+Kabhi-kabhi invalid ya meaningless words generate kar deta hai.
+
+## B. Lemmatization
+
+Lemmatization mein word ko uske actual dictionary base form mein convert kiya jata hai.
+
+Ye word ke grammar aur linguistic context ko consider kar sakta hai.
+
+**Examples:**
 
 - Playing → Play
 - Studies → Study
-- Better → Good
 - Running → Run
+- Better → Good
 
-Advantages:
-- Produces meaningful base words.
-- Usually more linguistically accurate.
+### Advantages
 
-Disadvantage:
-- More computationally expensive than simple stemming.
+- Meaningful base word deta hai.
+- Generally more accurate hota hai.
 
-### Difference Table
+### Disadvantage
+
+Stemming ke comparison mein computationally expensive ho sakta hai.
+
+## Difference Table
 
 | Stemming | Lemmatization |
 |---|---|
-| Removes word endings | Finds dictionary base form |
-| May generate invalid words | Produces meaningful words |
+| Word ko cut karta hai | Meaningful base form find karta hai |
+| Invalid word de sakta hai | Dictionary word deta hai |
 | Usually faster | Usually slower |
 | Studies → Studi | Studies → Study |
 | Better → Bet (possible stem) | Better → Good |
 
-**Exam Trick:** Stemming cuts words; Lemmatization understands the meaningful base form.
+**Exam Trick:**
+
+- Stemming = Word ko cut karna.
+- Lemmatization = Word ka actual base form find karna.
 
 ---
 
 # 5. Word Embeddings / Text Representation
 
-### Definition
+### Problem kya hai?
 
-Word representation is the process of converting text or words into numerical representations so that machine learning models can process them.
+Computer words ko directly understand nahi kar sakta. Computer numerical values ke through information process karta hai.
 
-Word embeddings represent words as dense numerical vectors.
+Isliye words ko numbers ya vectors mein convert karna padta hai.
 
-### Why are they used?
+Is process ko **Text Representation** kehte hain.
 
-1. Computers process numerical values.
-2. Help represent words mathematically.
-3. Can capture semantic relationships.
-4. Help NLP models process textual information.
+### Word Embeddings kya hote hain?
+
+Word Embeddings ek technique hai jisme words ko numerical vectors mein represent kiya jata hai.
+
+Example:
+
+`King, Queen, Man, Woman`
+
+In words ko numerical vectors mein convert kiya ja sakta hai.
+
+Similar meaning ya context wale words ke vectors generally ek doosre ke closer ho sakte hain.
 
 ### Main Techniques
 
-1. Bag of Words
+1. Bag of Words (BoW)
 2. TF-IDF
 3. Word2Vec
 4. GloVe
@@ -165,40 +224,59 @@ Word embeddings represent words as dense numerical vectors.
 
 # 6. Bag of Words (BoW)
 
-### Definition
+### Bag of Words kya hota hai?
 
-Bag of Words is a text representation technique that represents documents using the frequency or count of words in a vocabulary.
+BoW ek text representation technique hai jo sentence mein har word kitni baar aaya hai, uska count store karti hai.
+
+Ismein word order aur context generally consider nahi kiya jata.
 
 ### Example
 
-Sentences:
+Do sentences hain:
 
 - S1: I love AI
 - S2: I love ML
 
-Vocabulary:
+**Step 1: Vocabulary banao**
 
 `[I, love, AI, ML]`
+
+**Step 2: Word frequency count karo**
 
 | Sentence | I | love | AI | ML |
 |---|---:|---:|---:|---:|
 | S1 | 1 | 1 | 1 | 0 |
 | S2 | 1 | 1 | 0 | 1 |
 
+Ab har sentence numerical vector ban gaya.
+
+S1 = `[1, 1, 1, 0]`
+
+S2 = `[1, 1, 0, 1]`
+
 ### Advantages
 
-1. Simple to implement.
-2. Easy to understand.
-3. Useful for basic text classification.
-4. Converts text into numerical features.
+1. Simple aur easy to implement.
+2. Text ko numbers mein convert karta hai.
+3. Basic text classification mein useful hai.
 
 ### Disadvantages
 
-1. Ignores word order.
-2. Does not capture semantic meaning.
-3. Can produce high-dimensional sparse vectors.
+1. Word order ignore karta hai.
+2. Word ka actual meaning understand nahi karta.
+3. Vocabulary badi hone par vectors bahut large aur sparse ho sakte hain.
 
-**Important:** BoW = Vocabulary + Word Frequency.
+**Important Example:**
+
+`Dog bites man`
+
+`Man bites dog`
+
+Dono sentences ka BoW representation same ho sakta hai, kyunki words same hain.
+
+Lekin dono ka meaning different hai.
+
+**Exam Trick:** BoW = Vocabulary + Word Counts.
 
 ---
 
@@ -208,25 +286,49 @@ Vocabulary:
 
 Term Frequency – Inverse Document Frequency.
 
-### Definition
+### TF-IDF kya hota hai?
 
-TF-IDF is a text representation technique that measures the importance of a word in a document relative to a collection of documents.
+TF-IDF ek technique hai jo calculate karti hai ki koi particular word ek document ke liye kitna important hai, poore document collection ke comparison mein.
 
-It gives higher importance to words that are frequent in a particular document but relatively rare across the document collection.
+Simple example:
 
-### Components
+Maan lo tumhare paas 100 documents hain.
 
-**1. Term Frequency (TF)**
+Word `the` almost har document mein aata hai. Isliye ye kisi particular document ko identify karne mein zyada useful nahi hai.
 
-Measures how frequently a term appears in a document.
+Lekin word `neural` sirf kuch documents mein aata hai. Ye relatively more informative ho sakta hai.
+
+TF-IDF isi importance ko calculate karta hai.
+
+## Two Components
+
+### 1. TF – Term Frequency
+
+TF batata hai ki ek particular document mein word kitni baar aaya hai.
+
+Formula:
 
 \[
-TF(t,d)=\frac{\text{Count of term }t}{\text{Total terms in document}}
+TF(t,d)=\frac{\text{Word count}}{\text{Total words in document}}
 \]
 
-**2. Inverse Document Frequency (IDF)**
+Example:
 
-Measures how rare or informative a term is across documents.
+Document: `AI is useful and AI is interesting`
+
+Total words = 6
+
+AI appears = 2 times.
+
+\[
+TF(AI)=\frac{2}{6}=0.333
+\]
+
+### 2. IDF – Inverse Document Frequency
+
+IDF batata hai ki koi word total documents mein kitna common ya rare hai.
+
+Formula:
 
 \[
 IDF(t)=\log\left(\frac{N}{DF(t)}\right)
@@ -235,81 +337,110 @@ IDF(t)=\log\left(\frac{N}{DF(t)}\right)
 Where:
 
 - N = Total number of documents.
-- DF(t) = Number of documents containing term t.
+- DF = Number of documents containing that word.
 
-### Final Formula
+Agar word almost sabhi documents mein hai toh IDF low hoga.
+
+Agar word bahut kam documents mein hai toh IDF high hoga.
+
+### Final TF-IDF Formula
 
 \[
 TF\text{-}IDF=TF\times IDF
 \]
 
-### Example
-
-If a word appears frequently in one document but rarely in the entire collection, its TF-IDF score may be high.
-
-If a word appears in almost every document, its IDF becomes low.
-
 ### Advantages
 
-- Identifies important words.
-- Reduces the importance of common words.
-- Useful for document classification and information retrieval.
+1. Important words identify karta hai.
+2. Common words ko lower importance deta hai.
+3. Document classification mein useful hai.
+4. Search engines mein useful ho sakta hai.
 
 ### Disadvantages
 
-- Does not understand word meaning.
-- Generally ignores word order.
-- Does not capture semantic similarity effectively.
+1. Word ka actual meaning understand nahi karta.
+2. Word order ignore karta hai.
+3. Contextual meaning properly capture nahi karta.
+
+**Exam Trick:**
+
+- TF = Ek document mein word kitni baar aaya?
+- IDF = Total documents mein word kitna rare hai?
+- TF-IDF = Word ki overall importance.
 
 ---
 
 # 8. Word2Vec
 
-### Definition
+### Word2Vec kya hota hai?
 
-Word2Vec is a neural-network-based word embedding technique that learns dense vector representations of words based on their surrounding context.
+Word2Vec ek neural-network-based technique hai jo words ko dense numerical vectors mein convert karti hai.
 
-Words appearing in similar contexts tend to have similar vector representations.
+Ye surrounding words (context) ko dekhkar word representations learn karta hai.
 
-### Two Architectures
+Simple example:
 
-**1. CBOW (Continuous Bag of Words)**
+`King, Queen, Man, Woman`
 
-Predicts the target or centre word using surrounding context words.
+Word2Vec aise words ke semantic relationships learn kar sakta hai jo similar context mein use hote hain.
+
+### Word2Vec ke 2 types hote hain:
+
+## A. CBOW (Continuous Bag of Words)
+
+CBOW surrounding/context words ki help se centre word predict karta hai.
 
 Example:
 
 `I am learning ___ today`
 
-The model predicts the missing word using surrounding words.
+Model surrounding words ko dekhkar missing word predict karega.
 
-**2. Skip-gram**
+Yaani:
 
-Predicts surrounding context words using the target or centre word.
+**Context → Centre Word**
+
+## B. Skip-gram
+
+Skip-gram centre word ki help se surrounding/context words predict karta hai.
 
 Example:
 
-Given: `learning`
+Given word:
 
-Predicts surrounding words such as `am` and `today`.
+`Learning`
+
+Model predict karega ki iske aas-paas kaun se words aa sakte hain, jaise `am`, `today`.
+
+Yaani:
+
+**Centre Word → Context**
+
+### Difference
+
+| CBOW | Skip-gram |
+|---|---|
+| Context se centre word predict karta hai | Centre word se context predict karta hai |
+| Context → Centre | Centre → Context |
+| Frequently occurring words ke liye efficient ho sakta hai | Rare words ke liye useful ho sakta hai |
 
 ### Advantages
 
-1. Learns dense word vectors.
-2. Captures semantic relationships.
-3. Represents similarity between words.
-4. Useful in NLP applications.
+1. Dense word vectors generate karta hai.
+2. Semantic relationships learn kar sakta hai.
+3. Similar context wale words ki similarity capture karta hai.
+4. NLP tasks mein useful hai.
 
 ### Disadvantages
 
-1. Usually learns one static vector per word.
-2. May struggle with words having multiple meanings.
-3. Requires training data to learn useful representations.
+1. Usually ek word ka ek static vector learn karta hai.
+2. Different meanings of same word ko properly distinguish nahi kar pata.
+3. Good representations ke liye sufficient training data chahiye.
 
-**Remember:**
+**Exam Trick:**
 
-- CBOW = Context → Centre word.
-- Skip-gram = Centre word → Context.
+- CBOW = Context se Centre.
+- Skip-gram = Centre se Context.
 
 ---
 
@@ -319,29 +450,31 @@ Predicts surrounding words such as `am` and `today`.
 
 Global Vectors for Word Representation.
 
-### Definition
+### GloVe kya hota hai?
 
-GloVe is a word embedding technique that learns dense word vectors using global word co-occurrence statistics from a text corpus.
+GloVe ek word embedding technique hai jo large text corpus mein words ke co-occurrence statistics ko analyse karke word vectors learn karti hai.
 
-It analyses how frequently words appear together across a large collection of documents.
+Simple language mein:
 
-### Example
+GloVe check karta hai ki kaun se words ek doosre ke saath kitni baar appear hote hain.
 
-- Doctor commonly appears with hospital, patient and medicine.
-- Teacher commonly appears with school, student and classroom.
+Example:
 
-GloVe uses such co-occurrence information to learn word representations.
+- Doctor ke saath Hospital, Patient, Medicine.
+- Teacher ke saath School, Student, Classroom.
+
+GloVe in relationships ko use karke words ki numerical representations learn karta hai.
 
 ### Advantages
 
-1. Captures semantic relationships.
-2. Uses global co-occurrence information.
-3. Generates dense word vectors.
-4. Useful for NLP tasks.
+1. Dense word vectors create karta hai.
+2. Global word co-occurrence information use karta hai.
+3. Semantic relationships capture kar sakta hai.
+4. NLP applications mein useful hai.
 
 ### Disadvantage
 
-It generally learns static word representations and may not capture different meanings of a word in different contexts.
+Ye generally static word vectors generate karta hai, isliye ek word ke multiple meanings ko context ke according separately represent nahi kar pata.
 
 ---
 
@@ -350,109 +483,142 @@ It generally learns static word representations and may not capture different me
 | Word2Vec | GloVe |
 |---|---|
 | Predictive approach | Global statistical approach |
-| Uses local context windows | Uses global co-occurrence statistics |
-| CBOW and Skip-gram | Co-occurrence matrix-based learning |
-| Learns dense word vectors | Learns dense word vectors |
+| Local context window use karta hai | Global co-occurrence statistics use karta hai |
+| CBOW aur Skip-gram architectures | Co-occurrence matrix-based learning |
+| Dense vectors generate karta hai | Dense vectors generate karta hai |
 
-**Important:** Both techniques generate dense word embeddings and can capture semantic relationships.
+**Simple Difference:**
+
+- Word2Vec = Nearby words ko dekhkar learn karta hai.
+- GloVe = Large corpus mein words ke co-occurrence patterns ko dekhkar learn karta hai.
 
 ---
 
-# 11. Comparison: BoW, TF-IDF, Word2Vec and GloVe
+# 11. BoW vs TF-IDF vs Word2Vec vs GloVe
 
-| Technique | Main Idea | Representation |
+| Technique | Simple Meaning | Representation |
 |---|---|---|
-| BoW | Counts word occurrences | Sparse vector |
-| TF-IDF | Measures word importance | Sparse weighted vector |
-| Word2Vec | Learns from surrounding context | Dense vector |
-| GloVe | Learns from global co-occurrence statistics | Dense vector |
+| BoW | Word count karta hai | Sparse vector |
+| TF-IDF | Word importance calculate karta hai | Sparse weighted vector |
+| Word2Vec | Context se learn karta hai | Dense vector |
+| GloVe | Global co-occurrence se learn karta hai | Dense vector |
 
-### Quick Memory Trick
+**Ek line mein yaad karo:**
 
-- BoW = Count words.
-- TF-IDF = Calculate word importance.
-- Word2Vec = Learn from context.
-- GloVe = Learn from global co-occurrence.
+- BoW = Count.
+- TF-IDF = Importance.
+- Word2Vec = Context.
+- GloVe = Co-occurrence.
 
 ---
 
 # 12. Sequential Models
 
-### Definition
+### Sequential Models kya hote hain?
 
-Sequential models are machine learning models designed to process data where the order of elements is important.
+Sequential models aise models hote hain jo data ko sequence/order ke according process karte hain.
+
+Yaani data ka order important hota hai.
 
 ### Examples
 
-1. Text and sentences.
-2. Speech signals.
+1. Sentences and text.
+2. Speech.
 3. Time-series data.
 4. Video sequences.
 
-### Why are sequential models required?
-
-In language, the order of words affects meaning.
+### Order important kyun hai?
 
 Example:
 
-- Dog bites man.
-- Man bites dog.
+`Dog bites man`
 
-Both contain the same words, but their meanings are different.
+`Man bites dog`
 
-Sequential models consider the order of input elements.
+Dono sentences mein same words hain, lekin order change hone se meaning change ho gaya.
+
+Isliye sequential models data ke order ko consider karte hain.
 
 ---
 
 # 13. Language Models
 
-### Definition
+### Language Model kya hota hai?
 
-A language model is a model that learns patterns in language and estimates the probability of a sequence of words or predicts the next word.
+Language Model ek model hai jo language ke patterns learn karta hai aur words ya sentences ki probability estimate kar sakta hai.
+
+Ye next word predict karne mein bhi use hota hai.
 
 Example:
 
 `I am going to the ____`
 
-A language model may predict `market` based on the learned context.
+Model context ke basis par `market` predict kar sakta hai.
 
 ### Applications
 
-- Text generation.
-- Next-word prediction.
-- Machine translation.
-- Speech recognition.
-- Chatbots.
+1. Text generation.
+2. Next-word prediction.
+3. Machine translation.
+4. Speech recognition.
+5. Chatbots.
 
 ---
 
-# 14. Recurrent Neural Network (RNN)
+# 14. RNN – Recurrent Neural Network
 
-### Definition
+### RNN kya hota hai?
 
-A Recurrent Neural Network (RNN) is a neural network architecture designed to process sequential data by maintaining information from previous time steps through a hidden state.
+RNN ka full form hai Recurrent Neural Network.
 
-### How does RNN work?
+Ye ek neural network architecture hai jo sequential data ko process karta hai aur previous information ko hidden state ke through remember karta hai.
+
+### Simple Example
+
+Maan lo tum ye sentence padh rahe ho:
+
+`I love Machine Learning`
+
+Tum jab `Learning` word padhte ho toh tumhe previous words ka context yaad hota hai.
+
+RNN bhi kuch aisa hi karta hai.
+
+Ye previous information ko next time step tak carry forward karta hai.
+
+### RNN ka Working
+
+1. First word input hota hai.
+2. RNN us word ko process karke hidden state generate karta hai.
+3. Second word input hota hai.
+4. Second word ke saath previous hidden state bhi use hoti hai.
+5. Ye process har next word ke liye repeat hota hai.
 
 Example:
 
-Sentence: `I love machine learning`
+- I → H1
+- love + H1 → H2
+- Machine + H2 → H3
+- Learning + H3 → H4
 
-1. Processes the first word and creates hidden state H1.
-2. Processes the second word using current input and previous hidden state H1.
-3. Generates H2.
-4. Continues processing the remaining words.
-5. Uses previous information to understand the sequence.
+Yaani RNN previous information use karke current input process karta hai.
 
-### RNN Components
+### RNN Architecture ke Components
 
-**1. Input (xₜ):** Current input at time step t.
+**1. Input (xₜ)**
 
-**2. Hidden State (hₜ):** Stores information learned from previous inputs and current input.
+Current time step par jo input receive hota hai.
 
-**3. Previous Hidden State (hₜ₋₁):** Carries information from the previous time step.
+**2. Hidden State (hₜ)**
 
-**4. Output:** Prediction generated at a particular time step.
+Previous aur current input se information store karta hai.
+
+**3. Previous Hidden State (hₜ₋₁)**
+
+Previous time step ki information carry karta hai.
+
+**4. Output**
+
+Model ka prediction ya output.
 
 ### RNN Formula
 
@@ -472,134 +638,160 @@ Where:
 
 ### Advantages of RNN
 
-1. Processes sequential data.
-2. Maintains information from previous time steps.
-3. Shares weights across time steps.
-4. Useful for language modelling and sequence prediction.
-
-### Limitations of RNN
-
-1. Vanishing gradient problem.
-2. Exploding gradient problem.
-3. Difficulty learning long-term dependencies.
-4. Sequential computation makes parallelization difficult.
+1. Sequential data process kar sakta hai.
+2. Previous information remember karne mein help karta hai.
+3. Text aur speech processing mein useful hai.
+4. Time-series prediction mein use hota hai.
+5. Language modelling mein useful hai.
 
 ### Applications
 
-- Language modelling.
 - Text generation.
 - Sentiment analysis.
 - Speech recognition.
-- Time-series prediction.
+- Language modelling.
+- Time-series forecasting.
 
 ---
 
-# 15. Vanishing and Exploding Gradients in RNN
+# 15. Limitations of RNN
 
-### A. Vanishing Gradient
+### 1. Vanishing Gradient Problem
 
-When gradients become extremely small during backpropagation through many time steps, the model struggles to learn long-term dependencies.
+Jab backpropagation ke time gradients bahut small ho jaate hain, toh model ko previous time steps ki information learn karne mein difficulty hoti hai.
 
-**Effect:** Earlier information may not be learned effectively.
+**Simple Example:**
+
+Sentence ke starting mein important information hai, lekin sentence bahut long hai.
+
+Basic RNN us starting information ko properly learn nahi kar pata.
 
 **Solutions:**
+
 - LSTM.
 - GRU.
 - Suitable weight initialization.
 - Appropriate activation functions.
 
-### B. Exploding Gradient
+### 2. Exploding Gradient Problem
 
-When gradients become extremely large during backpropagation, training can become unstable.
+Jab backpropagation ke time gradients bahut large ho jaate hain, toh model ke weight updates excessively large ho sakte hain.
 
-**Effects:**
-- Very large weight updates.
-- Unstable training.
-- Loss may become extremely large.
+Isse training unstable ho jaati hai.
 
-**Solution:** Gradient Clipping, suitable initialization and proper learning rate.
+**Solution:**
+
+- Gradient Clipping.
+- Suitable weight initialization.
+- Proper learning rate.
 
 ### Difference
 
 | Vanishing Gradient | Exploding Gradient |
 |---|---|
-| Gradients become very small | Gradients become very large |
-| Learning becomes slow or stops | Training becomes unstable |
-| Long-term dependencies are difficult to learn | Weight updates become excessively large |
-| LSTM/GRU can help | Gradient clipping can help |
+| Gradient bahut small ho jata hai | Gradient bahut large ho jata hai |
+| Learning slow ho sakti hai | Training unstable ho sakti hai |
+| Long-term dependencies learn karna difficult | Weight updates excessively large |
+| LSTM/GRU help kar sakte hain | Gradient Clipping useful hai |
 
 ---
 
 # 16. Important Exam Differences
 
-### Tokenization vs Stop-word Removal
+## Tokenization vs Stop-word Removal
 
 | Tokenization | Stop-word Removal |
 |---|---|
-| Splits text into tokens | Removes selected common words |
-| Creates individual words or sentences | Reduces unnecessary tokens |
-| Example: I love AI → I, love, AI | I, am learning AI → learning, AI |
+| Text ko tokens mein divide karta hai | Selected common words remove karta hai |
+| Individual words/sentences banata hai | Unnecessary words reduce karta hai |
+| I love AI → I, love, AI | I am learning AI → learning, AI |
 
-### Stemming vs Lemmatization
+## Stemming vs Lemmatization
 
 | Stemming | Lemmatization |
 |---|---|
-| Removes word endings | Finds meaningful dictionary base form |
-| May produce invalid words | Produces meaningful words |
-| Usually faster | Usually slower |
+| Word ko cut karta hai | Actual base form find karta hai |
+| Invalid words possible | Meaningful words |
+| Faster | Relatively slower |
 
-### BoW vs TF-IDF
+## BoW vs TF-IDF
 
 | BoW | TF-IDF |
 |---|---|
-| Uses word counts | Uses weighted word importance |
-| Frequent words get higher counts | Common words across documents get lower IDF |
-| Ignores semantic meaning | Ignores semantic meaning |
+| Word count use karta hai | Word importance calculate karta hai |
+| Simple frequency | Frequency + document rarity |
+| Meaning capture nahi karta | Meaning capture nahi karta |
 
-### RNN vs Traditional Feedforward Network
+## RNN vs Feedforward Neural Network
 
 | RNN | Feedforward Network |
 |---|---|
-| Designed for sequential data | Designed for ordinary fixed-size input |
-| Maintains hidden state | No recurrent hidden state |
-| Uses previous information | Processes input without recurrent memory |
-| Useful for language and time series | Useful for classification and regression |
+| Sequential data ke liye | General fixed-size inputs ke liye |
+| Hidden state maintain karta hai | Recurrent hidden state nahi hoti |
+| Previous information use karta hai | Recurrent memory nahi hoti |
+| Text aur time series mein useful | Classification aur regression mein useful |
 
 ---
 
-# 17. Most Important One-Line Revision
+# 17. One-Line Revision – Exam se pehle
 
-1. **Tokenization:** Breaking text into smaller units called tokens.
-2. **Stop-word Removal:** Removing selected commonly occurring words.
-3. **Stemming:** Removing prefixes or suffixes to obtain a root-like form.
-4. **Lemmatization:** Converting a word into its meaningful dictionary base form.
-5. **Bag of Words:** Represents text using word counts.
-6. **TF-IDF:** Measures the importance of a word in a document.
-7. **Word2Vec:** Learns word vectors using surrounding context.
-8. **GloVe:** Learns word vectors using global co-occurrence statistics.
-9. **CBOW:** Predicts a target word from context words.
-10. **Skip-gram:** Predicts context words from a target word.
-11. **Sequential Model:** Processes data where order matters.
-12. **Language Model:** Learns language patterns and predicts word sequences.
-13. **RNN:** Processes sequential data using hidden states.
-14. **Hidden State:** Carries information from previous time steps.
-15. **Vanishing Gradient:** Gradients become very small.
-16. **Exploding Gradient:** Gradients become very large.
+1. **Text Preprocessing:** Raw text ko clean aur structured banana.
+2. **Tokenization:** Text ko small units mein divide karna.
+3. **Stop-word Removal:** Common aur task ke liye less useful words remove karna.
+4. **Stemming:** Word ke prefixes/suffixes remove karke root-like form banana.
+5. **Lemmatization:** Word ko meaningful dictionary base form mein convert karna.
+6. **Word Embeddings:** Words ko numerical vectors mein represent karna.
+7. **BoW:** Words ki frequency count karna.
+8. **TF-IDF:** Word ki document mein importance calculate karna.
+9. **Word2Vec:** Context ke basis par word vectors learn karna.
+10. **GloVe:** Global co-occurrence statistics se word vectors learn karna.
+11. **CBOW:** Context words se centre word predict karna.
+12. **Skip-gram:** Centre word se context words predict karna.
+13. **Sequential Model:** Data ka order consider karna.
+14. **Language Model:** Language patterns learn karke word sequence ki probability/prediction karna.
+15. **RNN:** Previous information ko hidden state mein carry forward karna.
+16. **Hidden State:** Previous information ki memory-like representation.
+17. **Vanishing Gradient:** Gradient bahut small ho jana.
+18. **Exploding Gradient:** Gradient bahut large ho jana.
 
 ---
 
-# 18. Important Exam Tips
+# 18. Exam Important Points
 
-- If asked to compare Stemming and Lemmatization, write `Studies → Studi` vs `Studies → Study`.
-- If asked about BoW, always mention that it ignores word order.
-- If asked about TF-IDF, write both TF and IDF formulas.
-- If asked about Word2Vec, explain CBOW and Skip-gram.
-- If asked about GloVe, mention global word co-occurrence statistics.
-- If asked about RNN, draw an unrolled RNN diagram and explain hidden states.
-- If asked about Vanishing Gradient, mention difficulty in learning long-term dependencies.
-- If asked about Exploding Gradient, mention Gradient Clipping as a solution.
+- Stemming vs Lemmatization mein `Studies → Studi` vs `Studies → Study` example zaroor likhna.
+- BoW mein mention karna ki word order ignore hota hai.
+- TF-IDF mein TF aur IDF dono formulas likhna.
+- Word2Vec mein CBOW aur Skip-gram explain karna.
+- GloVe mein global co-occurrence statistics mention karna.
+- RNN ke answer mein architecture diagram aur hidden state explain karna.
+- Vanishing Gradient mein long-term dependencies ki problem likhna.
+- Exploding Gradient mein Gradient Clipping solution likhna.
 
-**Final Concept Flow:**
+## Complete Flow
 
-Raw Text → Text Preprocessing → Numerical Representation / Word Embeddings → Sequential Model (RNN) → Prediction
+Raw Text
+
+↓
+
+Text Preprocessing
+
+↓
+
+Tokenization → Stop-word Removal → Stemming / Lemmatization
+
+↓
+
+Numerical Representation
+
+↓
+
+BoW / TF-IDF / Word2Vec / GloVe
+
+↓
+
+Sequential Model (RNN)
+
+↓
+
+Prediction / Output
 
